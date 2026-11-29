@@ -1,0 +1,11 @@
+fixed_rolling_woods_20261120_rule False time_limit
+fixed_rolling_woods_20261120_model False time_limit
+fixed_ridgeline_20261220_rule False time_limit
+fixed_ridgeline_20261220_model False time_limit
+fixed_village_20261320_rule True elimination
+fixed_village_20261320_model False time_limit
+fixed_valley_20261420_rule False time_limit
+fixed_valley_20261420_model False time_limit
+fixed_boulder_field_20261520_rule False time_limit
+fixed_boulder_field_20261520_model True elimination
+{"games": 10, "wins": 2, "timeouts": 8, "shots": {"Tree": 2, "Terrain": 132, "Stone": 43, "none": 8, "hit": 3}, "blocked_fraction": 0.9414893617021277}

@@ -1,0 +1,192 @@
+{
+  "manifest": {
+    "model": "C:\\Users\\work\\AppData\\Local\\TankGameML\\training\\runs\\V6-1\\interventions\\20261120_v6_tactics_v2_before\\tiger1\\generation\\model.zip",
+    "model_sha256": "3343dfbd0e88f01176a997aeffedd9141bfb1513a589670c67091d9cd8c3f714",
+    "opponent": "C:\\Users\\work\\AppData\\Local\\TankGameML\\training\\runs\\V6-1\\opponents\\shared\\step_001743804.zip",
+    "opponent_sha256": "a137f84152ea88a6d2af225b631611bb58e843e58192032950110aac484b96c1",
+    "game_sha256": "595db6734e125c27849038e53f50aff3a15336759116f8d3a23cc90bcf11bc87",
+    "seed": 20261120,
+    "seeds_per_map": 1,
+    "deterministic": true,
+    "num_timesteps": 5693194
+  },
+  "summary": {
+    "games": 10,
+    "wins": 2,
+    "timeouts": 7,
+    "shots": {
+      "Tree": 2,
+      "Terrain": 138,
+      "Stone": 33,
+      "none": 6,
+      "hit": 3
+    },
+    "blocked_fraction": 0.9505494505494505
+  },
+  "games": [
+    {
+      "uid": "fixed_rolling_woods_20261120_rule",
+      "variant": "rolling_woods",
+      "opponent": "rule",
+      "seed": 20261120,
+      "success": false,
+      "reason": "time_limit",
+      "duration_s": 150,
+      "path_m": 14.4,
+      "shots": {
+        "Tree": 1,
+        "Terrain": 21
+      },
+      "final_hash": "5811d1dcfe7572a67c93b67766a3158f",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_rolling_woods_20261120_rule.json"
+    },
+    {
+      "uid": "fixed_rolling_woods_20261120_model",
+      "variant": "rolling_woods",
+      "opponent": "model",
+      "seed": 20261120,
+      "success": false,
+      "reason": "time_limit",
+      "duration_s": 150,
+      "path_m": 35.8,
+      "shots": {
+        "Tree": 1,
+        "Terrain": 12,
+        "Stone": 9
+      },
+      "final_hash": "43a6415e64932430a850f6ffa9735fd1",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_rolling_woods_20261120_model.json"
+    },
+    {
+      "uid": "fixed_ridgeline_20261220_rule",
+      "variant": "ridgeline",
+      "opponent": "rule",
+      "seed": 20261220,
+      "success": false,
+      "reason": "elimination",
+      "duration_s": 86.4,
+      "path_m": 75.59,
+      "shots": {
+        "none": 1,
+        "Stone": 1,
+        "Terrain": 11
+      },
+      "final_hash": "9db1353003aeda9fbe85333b058e878b",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_ridgeline_20261220_rule.json"
+    },
+    {
+      "uid": "fixed_ridgeline_20261220_model",
+      "variant": "ridgeline",
+      "opponent": "model",
+      "seed": 20261220,
+      "success": false,
+      "reason": "time_limit",
+      "duration_s": 150,
+      "path_m": 52.28,
+      "shots": {
+        "none": 1,
+        "Stone": 12,
+        "Terrain": 9
+      },
+      "final_hash": "07e3058a5117b43b2feb72458d37e6f4",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_ridgeline_20261220_model.json"
+    },
+    {
+      "uid": "fixed_village_20261320_rule",
+      "variant": "village",
+      "opponent": "rule",
+      "seed": 20261320,
+      "success": true,
+      "reason": "elimination",
+      "duration_s": 49.4,
+      "path_m": 32.55,
+      "shots": {
+        "none": 1,
+        "Terrain": 5,
+        "hit": 2
+      },
+      "final_hash": "6df4e21c248ac8634b23fa34102209ce",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_village_20261320_rule.json"
+    },
+    {
+      "uid": "fixed_village_20261320_model",
+      "variant": "village",
+      "opponent": "model",
+      "seed": 20261320,
+      "success": false,
+      "reason": "time_limit",
+      "duration_s": 150,
+      "path_m": 61.28,
+      "shots": {
+        "none": 1,
+        "Terrain": 10,
+        "Stone": 11
+      },
+      "final_hash": "46eb3afe601ca2eef41b7863c3150cd2",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_village_20261320_model.json"
+    },
+    {
+      "uid": "fixed_valley_20261420_rule",
+      "variant": "valley",
+      "opponent": "rule",
+      "seed": 20261420,
+      "success": false,
+      "reason": "time_limit",
+      "duration_s": 150,
+      "path_m": 39.58,
+      "shots": {
+        "Terrain": 22
+      },
+      "final_hash": "e27c7eec2aad19ff84b59fdc7a85f037",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_valley_20261420_rule.json"
+    },
+    {
+      "uid": "fixed_valley_20261420_model",
+      "variant": "valley",
+      "opponent": "model",
+      "seed": 20261420,
+      "success": false,
+      "reason": "time_limit",
+      "duration_s": 150,
+      "path_m": 31.87,
+      "shots": {
+        "Terrain": 22
+      },
+      "final_hash": "7d44263d2dce1283f3ab51d405947966",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_valley_20261420_model.json"
+    },
+    {
+      "uid": "fixed_boulder_field_20261520_rule",
+      "variant": "boulder_field",
+      "opponent": "rule",
+      "seed": 20261520,
+      "success": false,
+      "reason": "time_limit",
+      "duration_s": 150,
+      "path_m": 52.53,
+      "shots": {
+        "none": 1,
+        "Terrain": 20
+      },
+      "final_hash": "2960ff2627f2567a5f954229883f15bd",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_boulder_field_20261520_rule.json"
+    },
+    {
+      "uid": "fixed_boulder_field_20261520_model",
+      "variant": "boulder_field",
+      "opponent": "model",
+      "seed": 20261520,
+      "success": true,
+      "reason": "elimination",
+      "duration_s": 49.6,
+      "path_m": 7.7,
+      "shots": {
+        "none": 1,
+        "Terrain": 6,
+        "hit": 1
+      },
+      "final_hash": "172615c548d615e9cc3cb66cbab19041",
+      "episode_file": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\fixed_baseline\\episodes\\env0\\fixed_boulder_field_20261520_model.json"
+    }
+  ]
+}

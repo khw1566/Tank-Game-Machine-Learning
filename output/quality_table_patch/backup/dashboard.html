@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학습 대시보드</title>
+<style>
+:root {
+  --bg: #f4f5f7; --panel: #ffffff; --ink: #1b1f24; --muted: #667080; --line: #dde1e6; --soft: #eef0f3;
+  --accent: #2a6fdb; --ok: #2e8b57; --warn: #c88a12; --bad: #c9473f; --grid: #e7eaee;
+  --c1: #2a6fdb; --c2: #d9534f; --c3: #3c9d4e; --c4: #e08a1e; --c5: #8e5bd0; --c6: #1aa3a3; --c7: #b5487a; --c8: #6b7b2a; --c9: #6b6f76;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171b; --panel: #1d2126; --ink: #e6e9ed; --muted: #9aa3ae; --line: #2e343b; --soft: #252a30;
+    --accent: #5b95f0; --ok: #4fb57c; --warn: #e2a93a; --bad: #e46a62; --grid: #2a3036;
+    --c1: #5b95f0; --c2: #e8706c; --c3: #5bbf6d; --c4: #f0a347; --c5: #ad85e6; --c6: #3cc4c4; --c7: #d870a0; --c8: #a2b356; --c9: #9aa0a8;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI", "Malgun Gothic", system-ui, sans-serif; }
+header { display: flex; max-width: 100vw; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+main { padding: 14px 16px 40px; max-width: 1500px; margin: 0 auto; }
+select, input, button { font: inherit; color: inherit; }
+select, input[type=text], input[type=number] { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+input[type=number] { width: 90px; }
+button { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.danger { color: var(--bad); }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; background: var(--soft); border: 1px solid var(--line); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.badge.run .dot { background: var(--ok); } .badge.pause .dot { background: var(--warn); } .badge.upd .dot { background: var(--accent); }
+.spacer { flex: 1; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+.panel h2 { font-size: 14px; margin: 0 0 10px; font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel h2 .sub { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+[hidden] { display: none !important; }
+.ctl { display: flex; flex-direction: column; gap: 3px; max-width: 100%; min-width: 0; }
+.ctl label { font-size: 12px; color: var(--muted); }
+.ctl .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.kpi .k { font-size: 12px; color: var(--muted); }
+.kpi .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .s { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { height: 6px; background: var(--soft); border-radius: 3px; margin-top: 6px; position: relative; overflow: visible; }
+.bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+.bar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .55; }
+.stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.stage { border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; background: var(--soft); min-width: 0; }
+.stage .n { font-size: 11.5px; color: var(--muted); }
+.stage .t { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage .r { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.stage.done { background: transparent; } .stage.done .t::after { content: " ✓"; color: var(--ok); }
+.stage.cur { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: transparent; }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 6px; min-width: 0; }
+.chart .ct { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.chart .ct span { font-weight: 400; color: var(--muted); font-size: 12px; text-align: right; }
+.chart canvas { width: 100%; height: 210px; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 4px 0 2px; }
+.legend i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+.ok { color: var(--ok); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 14px; }
+pre.log { background: var(--soft); border-radius: 6px; padding: 8px; max-height: 260px; overflow: auto; font: 12px/1.4 Consolas, monospace; white-space: pre-wrap; margin: 0; }
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); padding: 18px 20px; width: min(720px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; }
+.form .wide { grid-column: 1 / -1; }
+.form input[type=text], .form select, .form input[type=number] { width: 100%; }
+.hint { font-size: 12px; color: var(--muted); }
+.warnbox { border-color: var(--warn); }
+.toast { position: fixed; right: 16px; bottom: 16px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 70vw; z-index: 20; }
+.toast.show { opacity: .95; }
+.tip { position: fixed; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); display: none; z-index: 10; white-space: nowrap; }
+.empty { color: var(--muted); padding: 30px 0; text-align: center; }
+@media (max-width: 900px) { .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { #runSel { max-width: 100%; } .controls { gap: 10px; } main { padding: 12px 10px 30px; } }
+.v4map { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.v4part { border: 1px solid var(--grid); border-radius: 8px; padding: 8px; }
+.v4part > .pt { font-weight: 600; margin-bottom: 6px; display: flex; gap: 6px; align-items: center; }
+.v4part > .pt i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.v4stage { border-left: 4px solid var(--grid); padding: 4px 6px; margin: 4px 0; border-radius: 4px; }
+.v4stage.cur { background: rgba(37, 99, 235, .07); }
+.v4stage .sh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
+.v4stage .badges span { font-size: 10px; padding: 0 5px; border-radius: 8px; color: #fff; margin-left: 3px; }
+.v4cells { display: grid; gap: 2px; margin-top: 3px; font-size: 10px; }
+.v4cells div { padding: 1px 3px; border-radius: 3px; text-align: center; white-space: nowrap; overflow: hidden; }
+.v4cells .lbl { text-align: left; color: var(--muted); background: none; }
+.tip.rich { white-space: normal; max-width: 420px; line-height: 1.45; }
+.tip.rich b { display: block; margin-bottom: 2px; }
+.tip.rich ul { margin: 4px 0 0 16px; padding: 0; }
+#recTable tr.sel td { background: rgba(37, 99, 235, .15); }
+#recTable tr { cursor: pointer; }
+table.heat { border-collapse: collapse; font-size: 10px; }
+table.heat th, table.heat td { padding: 1px 3px; text-align: center; border: 1px solid var(--bg, #fff); min-width: 26px; }
+table.heat th.rh { text-align: left; white-space: nowrap; position: sticky; left: 0; background: var(--panel, #fff); z-index: 1; }
+table.heat tr.chg th.rh, table.heat tr.chg td { border-top: 2px solid var(--muted); }
+table.heat tr.br th.rh, table.heat tr.br td { border-top: 3px solid #9333ea; }
+</style>
+</head>
+<body>
+<header>
+  <h1>학습 대시보드</h1>
+  <select id="runSel" aria-label="실행 선택"></select>
+  <span id="badge" class="badge"><span class="dot"></span><span id="badgeText">-</span></span>
+  <span class="spacer"></span>
+  <button id="arcadePlay" title="V6 실제 전투에서 연합 전차를 직접 몰아 행동 복제용 시범을 모읍니다">Godot에서 시범 플레이</button>
+    <button id="btnNew" class="primary">새 학습 / 이어서</button>
+</header>
+<main>
+  <section class="panel warnbox" id="depsBox" hidden>
+    <h2 id="depsTitle">학습용 Python 패키지 확인 중…</h2>
+    <div id="depsBody" class="hint"></div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button id="btnInstall" class="primary">필수 패키지 설치</button>
+      <button id="btnRecheck">다시 확인</button>
+    </div>
+    <pre class="log" id="depsLog" hidden style="margin-top:8px;max-height:180px"></pre>
+  </section>
+  <section class="panel">
+    <h2>학습 장치</h2>
+    <div id="hardwareInfo" class="hint">CUDA 환경 확인 중…</div>
+  </section>
+  <section class="panel">
+    <h2>제어 <span class="sub" id="ctlNote"></span></h2>
+    <div class="controls">
+      <div class="ctl"><label>실행</label><div class="row">
+        <button id="btnPause">❚❚ 일시정지</button>
+        <button id="btnResume">▶ 재개</button>
+        <button id="btnStop" class="danger">■ 저장 후 중지</button>
+        <button id="btnCkpt">체크포인트 저장</button>
+      </div></div>
+      <div class="ctl"><label>동시 환경 수 (적용 = 저장 후 다시 시작)</label><div class="row">
+        <input type="number" id="nEnvs" min="1" max="64"><button id="btnEnvs">적용</button>
+      </div></div>
+      <div class="ctl"><label>학습 장치 (적용 = 저장 후 다시 시작)</label><div class="row">
+        <select id="trainDevice"><option value="auto">자동 (혼합 CUDA 우선)</option><option value="hybrid">혼합 (CPU 추론 + GPU 갱신)</option><option value="cuda">GPU (추론·갱신 모두 CUDA)</option><option value="cpu">CPU</option></select>
+        <button id="btnDevice">적용</button>
+      </div></div>
+      <div class="ctl"><label>배속 제한 (실시간 대비, 모든 환경 합)</label><div class="row">
+        <select id="speedCap">
+          <option value="0">무제한 (최대 속도)</option><option value="200">200배</option><option value="100">100배</option>
+          <option value="50">50배</option><option value="20">20배</option><option value="10">10배</option><option value="1">1배</option>
+        </select>
+      </div></div>
+      <div class="ctl"><label>전체 리플레이 기록 간격 (에피소드, 0 = 끔)</label><div class="row">
+        <input type="number" id="recEvery" min="0" step="50"><button id="btnRec">적용</button>
+      </div></div>
+      <div class="ctl"><label>이전 단계 복습 확률</label><div class="row">
+        <input type="number" id="reviewProb" min="0" max="1" step="0.05"><button id="btnReview">적용</button>
+      </div></div>
+      <div class="ctl"><label>커리큘럼 단계 수동 변경</label><div class="row">
+        <select id="stageSel"></select><button id="btnStage">변경</button>
+      </div></div>
+    </div>
+  </section>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="panel">
+    <h2>커리큘럼 <span class="sub" id="curSub"></span><span class="spacer"></span><label class="sub" data-tip="이전 커리큘럼(v1: 주행 → 지형 주행 → 사격 → 1대1 → 팀전 → 최종전 10단계)과 v1 전용 최종 시험 패널을 보이거나 숨깁니다. v1 실행 기록은 지워지지 않습니다."><input type="checkbox" id="showV1"> 이전 버전(v1) 단계 보기</label></h2>
+    <p class="hint">단계 위에 마우스를 올리면 무엇을 학습하고 무엇을 하면 성공인지 보입니다.</p>
+    <div class="stages" id="stages"></div>
+    <div id="battleProgress"></div>
+    <div id="terrainLessons" style="margin-top:12px"></div>
+  </section>
+
+  <section class="panel" id="v4Panel" hidden>
+    <h2><span id="curriculumMapTitle">커리큘럼 지도</span> <span class="sub" id="v4Sub"></span></h2>
+    <p class="hint" id="curriculumMapHint"></p>
+    <div id="v4Map" class="v4map"></div>
+    <h2 style="margin-top:16px">모델 품질 표
+      <span class="spacer"></span><span class="sub">전차</span><select id="v4Tank"><option value="">모두</option></select>
+      <span class="sub">값</span><select id="v4Metric"><option value="succ">성공률</option><option value="ret">평균 보상</option><option value="n">판수</option></select></h2>
+    <p class="hint">행 = 모델(공통 / 전차별) × 스텝 구간, 열 = 단계 · 변형. 학습 판과 복습 판(이전 단계를 가끔 다시 푸는 판)을 함께 집계하므로, 단계를 바꾼 뒤 이전 단계 실력이 유지되는지(망각 여부)가 같은 열에서 보입니다. 행 머리의 표시: <b style="color:var(--muted)">▶ 단계 변경</b> · <b style="color:#9333ea">⑂ 전차별 분기</b>.</p>
+    <div class="tablewrap" style="max-height:560px;overflow:auto"><table id="v4Quality" class="heat"></table></div>
+  </section>
+
+  <section class="panel" id="v7Panel" hidden>
+    <h2>V7 Godot 커리큘럼 지도</h2>
+    <p class="hint">각 캐릭터가 해당 단계에서 치른 최근 경기의 성공률과 판수입니다.</p>
+    <div class="tablewrap"><table id="v7Stages"></table></div>
+    <p class="hint" id="v7Reward"></p>
+  </section>
+
+  <section class="panel" id="recordsPanel">
+    <h2>기록 모음 · 보고서 <span class="sub" id="recSub"></span>
+      <span class="spacer"></span><button id="btnRecLoad">새로고침</button></h2>
+    <p class="hint">모든 실행의 학습 보고서·평가 보고서와, 전체 기록이 남은 경기의 보고서를 한곳에서 고르고 넘겨 봅니다. 줄을 누르면 아래에서 바로 열리고 ◀ ▶ 로 같은 조건의 다음 보고서로 넘어갑니다.</p>
+    <div id="recRunReports" class="hint"></div>
+    <div class="controls">
+      <div class="ctl"><label>실행</label><select id="recRun"><option value="">모든 실행</option></select></div>
+      <div class="ctl"><label>버전</label><select id="recVer"><option value="v4">v4만</option><option value="">전체</option><option value="v1">v1만</option></select></div>
+      <div class="ctl"><label>단계</label><select id="recStage"><option value="">전체</option></select></div>
+      <div class="ctl"><label>전차</label><select id="recTank"><option value="">전체</option></select></div>
+      <div class="ctl"><label>결과</label><select id="recRes"><option value="">전체</option><option value="1">성공</option><option value="0">실패</option></select></div>
+    </div>
+    <div class="tablewrap" style="max-height:300px;overflow:auto"><table id="recTable"></table></div>
+    <div id="recViewer" hidden style="margin-top:10px">
+      <div class="controls"><button id="recPrev">◀ 이전</button><span id="recTitle" class="sub"></span><button id="recNext">다음 ▶</button><span class="spacer"></span><a id="recOpen" target="_blank" class="sub">새 창에서 열기</a> <button id="recPdf" title="지금 보고 있는 보고서를 인쇄용 PDF 로 저장(보고서 안에서 고른 필터 그대로)">PDF로 저장</button> <button id="recClose">닫기</button></div>
+      <iframe id="recFrame" style="width:100%;height:720px;border:1px solid var(--line);border-radius:6px;background:#fff"></iframe>
+    </div>
+  </section>
+
+  <section class="panel" id="v1FinalPanel">
+    <h2>10단계 최종 시험 · 티거 1 대 연합군 6</h2>
+    <p class="hint">선택한 실행의 저장 모델을 복사해 평가합니다. 셔먼 3대 + T-34 3대, 360m 맵, 200m 출발, 3분 제한. 7개체는 서로 다른 모델을 사용하며, 기존 모델이 없는 개체는 새 정책으로 초기화합니다.</p>
+    <div class="controls"><div class="ctl"><label>평가 방식</label><select id="evalModes">
+      <option value="mixed">7개체 독립 모델 대전</option>
+      <option value="mixed,scripted">독립 모델 대전 + 규칙 AI 기준선 비교</option>
+      <option value="tiger_vs_scripted">학습 티거 대 규칙 연합군</option>
+      <option value="allies_vs_scripted">규칙 티거 대 학습 연합군</option>
+    </select></div><div class="ctl"><label>방식별 경기 수</label><input id="evalEpisodes" type="number" min="1" max="100" value="1"></div>
+    <button id="btnEvaluate">모델 고정 후 시험 시작</button></div>
+    <div class="controls"><div class="ctl"><label>추가 학습 결정 수(전장 기준)</label><input id="independentSteps" type="number" min="1" value="10000"></div><button id="btnIndependent">7개체 독립 학습 / 이어서</button></div>
+    <p class="hint">빠른 교전 보상 v3: 명중 +5 · 관통 추가 +3 · 격파 추가 +12 · 지근탄 개선 최대 +1 · 거리 단축·근접 보너스.</p>
+    <div id="evalSummary" class="hint"></div>
+  </section>
+
+  <section class="panel" style="padding-bottom:6px">
+    <h2>학습 곡선
+      <span class="spacer"></span>
+      <span class="sub">전차</span><select id="tankSel"></select>
+      <span class="sub">가로축</span>
+      <select id="xSel"><option value="step">결정 수(스텝)</option><option value="ep">에피소드</option><option value="time">경과 시간</option></select>
+      <span class="sub">곡선 묶기</span>
+      <select id="grpSel"><option value="obj">세부 목표(변형)</option><option value="opponent">1대1 상대별</option><option value="stage">단계</option><option value="tank">변형 × 전차</option><option value="part">부(部)</option></select>
+      <span class="sub">이동평균</span>
+      <select id="winSel"><option>20</option><option selected>100</option><option>300</option></select>
+    </h2>
+    <div class="controls" style="margin-top:6px">
+      <span class="sub">단계</span><select id="stgFilter"><option value="">전체 단계</option></select>
+      <span class="sub">세부 변형</span><select id="varFilter" disabled><option value="">전체 변형</option></select>
+      <span class="sub" id="filterSub"></span>
+      <span class="spacer"></span>
+      <button id="btnChartsPdf" title="지금 보이는 그래프(필터 포함)를 PDF 로 저장합니다">그래프 PDF</button>
+    </div>
+    <p class="hint" style="margin:4px 0 0">단계·세부 변형을 고르면 성공률·보상·명중률·길이 그래프가 그 단계(변형)만 보여 주고, 점선 가로선이 그 단계의 승급 기준이 됩니다. PPO·속도 그래프는 배치 전체 지표라 필터와 무관합니다.</p>
+  </section>
+  <div class="charts" id="charts"></div>
+
+  <div class="two" style="margin-top:14px">
+    <section class="panel">
+      <h2>전차별 정책</h2>
+      <div class="tablewrap"><table id="tankTable"></table></div>
+    </section>
+    <section class="panel">
+      <h2>단계 변경 기록</h2>
+      <div class="tablewrap" style="max-height:260px;overflow:auto"><table id="promoTable"></table></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>최근 에피소드 <span class="sub">🎬 = 전체 리플레이가 기록된 판(게임 리플레이 뷰어로 열림). 다른 판은 "재현 후 보기"로 똑같이 다시 돌려 봅니다.</span>
+      <span class="spacer"></span><label class="sub"><input type="checkbox" id="onlyRec"> 기록된 판만</label></h2>
+    <div class="tablewrap" style="max-height:440px;overflow:auto"><table id="epTable"></table></div>
+  </section>
+
+  <div class="two">
+    <section class="panel">
+      <h2>작업 <span class="spacer"></span><button id="btnReport">학습 보고서 만들기</button> <a id="reportLink" target="_blank" class="sub"></a></h2>
+      <div id="jobs" class="hint">-</div>
+      <h2 style="margin-top:12px">실행 정보</h2>
+      <div id="runInfo" class="hint">-</div>
+    </section>
+    <section class="panel">
+      <h2>학습 로그 <span class="sub">(train_log.txt 끝부분)</span></h2>
+      <pre class="log" id="log"></pre>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="startForm">
+    <h2 style="margin:0 0 12px;font-size:16px">학습 시작</h2>
+    <div class="form">
+      <div class="ctl wide"><label>게임 실행 파일 (내보낸 TankGame.exe 또는 Godot 편집기 실행 파일)</label><input type="text" name="godot" placeholder="..\..\build\TankGame.exe"></div>
+      <div class="ctl wide"><label>학습용 Python (비우면 training\python\.venv 가 있으면 그것, 없으면 대시보드를 실행한 Python)</label><input type="text" name="python" placeholder="(자동)"></div>
+      <div class="ctl wide"><label>프로젝트 폴더 (Godot 편집기 실행 파일을 쓸 때만, exe 면 비움)</label><input type="text" name="project" placeholder="..\.."></div>
+      <div class="ctl"><label>실행 이름 (같은 이름 + 이어서 = 계속 학습)</label><input type="text" name="run" list="runList"><datalist id="runList"></datalist></div>
+      <div class="ctl"><label>학습 방식</label><select name="mode">
+        <option value="v7">V7 Godot (새 정책 · 링 태그 → 측면 점령 → 다인전)</option>
+        <option value="v6">V6 (적 수 사다리 1→2→3→6 · 비례 보상 · 관통 v3 · 전차별 모델, V5 공통 모델에서 시작)</option>
+        <option value="final">V5-최종 (1대6 · 엄폐 맵 5종 · 전차별 모델, V5 공통 모델에서 시작)</option>
+        <option value="battle">V5 (전투 자기 대전 · 평지 → 지형 → 전차별 분화)</option>
+        <option value="shared">V4 (기동·사격·전술 커리큘럼 · 세 전차 공통 → 전차별 자동 분기)</option>
+        <option value="rotate">V1 (여러 전차 교대 자기대전)</option>
+        <option value="single">단일 전차 (커리큘럼 V1 / V4 / V5 직접 선택)</option>
+      </select></div>
+      <div class="ctl" data-m="v7"><label>Godot 학습 차종</label><select name="arcade_tank"><option value="">세 차종 교대</option><option value="tiger1">티거</option><option value="sherman75">셔먼</option><option value="t34_76">T-34</option></select></div>
+      <div class="ctl" data-m="v7"><label><input type="checkbox" name="behavior_clone" checked> 사람 시범으로 초기 행동 학습</label><span class="sub">세 차종을 교대하면 셔먼과 T-34의 Godot 시범이 각각 1판 이상 필요합니다. 한 차종을 선택하면 그 차종으로 플레이한 시범을 사용합니다.</span></div>
+      <div class="ctl wide" data-m="v7"><label>Godot 시범 폴더 (비우면 기본 수집 폴더)</label><input type="text" name="demos_dir" placeholder="TankGameML/training/v7_godot_control_demos"></div>
+      <div class="ctl" data-m="v7"><label>초기화 시드</label><input type="number" min="0" name="arcade_seed" value="1"></div>
+      <div class="ctl" data-m="single"><label>커리큘럼</label><select name="curriculum"><option value="battle">V5 (전투 자기 대전)</option><option value="v4">V4 (기동·사격·전술)</option><option value="v1">V1 (이전 버전)</option></select></div>
+      <div class="ctl" data-m="single"><label>전차</label><select name="tank"></select></div>
+      <div class="ctl" data-m="single shared battle v7"><label>총 결정 수(스텝)</label><input type="number" name="timesteps" value="3000000" step="100000"></div>
+      <div class="ctl wide" data-m="final v6"><label>시작 모델 실행 (V5 전투 공통 모델, 첫 실행에만 사용) <span class="sub">예: V5run 1</span></label><input type="text" name="branch_from" placeholder="V5run 1"></div>
+      <div class="ctl" data-m="rotate"><label>교대할 전차</label><input type="text" name="rotate" value="tiger1,sherman75,t34_76"></div>
+      <div class="ctl" data-m="rotate shared battle final v6 v7"><label><span data-m-label="rotate">교대마다 스텝</span><span data-m-label="shared battle">분기 후 전차별 스텝(번갈아)</span><span data-m-label="final v6 v7">전차별 교대 스텝(티거→셔먼→T-34)</span></label><input type="number" name="rotate_steps" value="500000" step="50000"></div>
+      <div class="ctl" data-m="rotate shared battle final v6 v7"><label><span data-m-label="rotate">반복 횟수</span><span data-m-label="shared battle">분기 후 반복 횟수</span><span data-m-label="final v6 v7">교대 반복 횟수</span></label><input type="number" name="cycles" value="10"></div>
+      <div class="ctl wide" data-m="shared single battle"><label>시작 가중치 (새 실행일 때만, 비우면 새 정책) <span class="sub" id="initHint"></span></label><input type="text" name="init_model" placeholder="(새 정책)"></div>
+      <div class="ctl"><label>동시 환경 수 <span data-m="v6"><input type="checkbox" name="auto_envs" checked> 단계별 자동 <span class="sub" id="autoEnvHint"></span></span></label><input type="number" name="n_envs" min="1" max="64"></div>
+      <div class="ctl"><label>학습 장치</label><select name="device"><option value="auto">자동 (혼합 CUDA 우선)</option><option value="hybrid">혼합 (CPU 추론 + GPU 갱신)</option><option value="cuda">GPU (추론·갱신 모두 CUDA)</option><option value="cpu">CPU</option></select></div>
+      <div class="ctl"><label>PPO 환경당 수집 수 (빈칸 = 기본 / 저장된 값)</label><input type="number" name="n_steps" min="1" placeholder="1024"></div>
+      <div class="ctl"><label>PPO 갱신 배치 (빈칸 = 기본 / 저장된 값)</label><input type="number" name="batch_size" min="2" placeholder="2048"></div>
+      <div class="ctl"><label>PPO 갱신 반복 (빈칸 = 기본 / 저장된 값)</label><input type="number" name="n_epochs" min="1" placeholder="8"></div>
+      <div class="ctl"><label>시작 단계</label><select name="start_stage"></select></div>
+      <div class="ctl"><label>지형주행 시험공간 (고정 선택 시 자동 승급 없음)</label><select name="terrain_course"></select></div>
+      <div class="ctl"><label>배속 제한 (0 = 무제한)</label><input type="number" name="speed_cap" value="0" min="0"></div>
+      <div class="ctl"><label>리플레이 기록 간격</label><input type="number" name="record_every" value="200" min="0"></div>
+      <div class="ctl"><label>체크포인트 간격(스텝)</label><input type="number" name="save_every" value="100000" step="10000"></div>
+      <div class="ctl"><label>&nbsp;</label><label style="color:var(--ink)"><input type="checkbox" name="resume"> 저장된 정책에서 이어서(--resume)</label></div>
+      <div class="ctl wide"><label>추가 인자 (선택, 예: --lr 0.0002 --ent-coef 0.01)</label><input type="text" name="extra"></div>
+    </div>
+    <p class="hint" id="cpuHint"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button value="cancel" formnovalidate>취소</button>
+      <button id="btnGo" class="primary" value="go">시작</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="demoDlg">
+  <form method="dialog" id="demoForm">
+    <h2 style="margin:0 0 4px;font-size:16px">실제 전투 시범 플레이</h2>
+    <p class="hint" style="margin:0 0 12px">V6 전투 그대로(실제 포탄·관통, 티거 상대)에서 전차 한 대를 직접 몹니다. 포수 조준경으로 시작하고, 0.1초마다 학습과 같은 관측·행동을 기록해 행동 복제에 씁니다.</p>
+    <div class="form">
+      <div class="ctl"><label>내 전차</label><select name="tank"><option value="sherman75">셔먼</option><option value="t34_76">T-34</option><option value="tiger1">티거</option></select></div>
+      <div class="ctl"><label>경기 인원</label><select name="stage"></select></div>
+      <div class="ctl"><label>상대 모델 실행 (비우면 규칙 AI)</label><input type="text" name="run" list="demoRuns" placeholder="(규칙 AI)"><datalist id="demoRuns"></datalist></div>
+      <div class="ctl"><label>맵</label><select name="map"><option value="">무작위 (V6 와 같음)</option></select></div>
+      <div class="ctl"><label>제한 시간(초, 비우면 단계 기본)</label><input type="number" name="time_limit" min="30" step="10" placeholder="(기본)"></div>
+      <div class="ctl"><label>저장된 시범</label><div class="sub" id="demoCounts">-</div></div>
+    </div>
+    <p class="hint" id="demoHelp">W/S 전후진 · Q/A·E/D 궤도 · Space 제동 · 마우스 조준 · 좌클릭/F 발사 · Shift 포수↔3인칭 · B 전차장 · 휠 배율 · Esc 일시정지. 첫 조작 전에는 시간이 멈춰 있고, 판이 끝나면 저장 후 다음 판이 준비됩니다. 창을 닫으면 끝납니다.</p>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:12px;flex-wrap:wrap">
+      <button id="demoV7" value="cancel" formnovalidate title="이전 V7 링 태그 연습(포탄 없음)">V7 링 연습</button>
+      <span style="display:flex;gap:8px">
+        <button value="cancel" formnovalidate>취소</button>
+        <button id="demoGo" class="primary" value="go">게임 시작</button>
+      </span>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const STAGE_LABEL = {v6_1v1: "V6-1 · 1대1 엄폐 출발", v6_1v2: "V6-2 · 1대2", v6_1v3: "V6-3 · 1대3", v6_1v6: "V6-4 · 1대6", final_1v6: "최종 1대6 · 엄폐 전투", battle_flat: "평지 자기 대전", battle_terrain: "장애물·굴곡 자기 대전", battle_roles: "전차별 최종 전투", drive: "주행", drive_terrain: "지형 주행", gunnery_static: "정지 표적 사격", gunnery_moving: "이동 표적 사격",
+  gunnery_search: "수색·사격", duel_scripted: "1대1 vs 규칙 AI", duel_selfplay: "1대1 자기대전", team_scripted: "팀전 vs 규칙 AI", team_selfplay: "팀 자기대전", final_battle: "최종전 1 대 6",
+  m1_move_basic: "v4 기동·기본 주행", m2_move_obstacles: "v4 기동·장애물 지대", m3_move_under_fire: "v4 기동·포화 속 이동", m4_ambush: "v4 기동·기습 대응", m5_crossing: "v4 기동·개활지 횡단",
+  g1_gunnery: "v4 사격·정지/은폐 표적", g2_gunnery_moving: "v4 사격·이동 표적", g4_return_fire: "v4 사격·반격 대결", g6_close_front: "v4 사격·근거리 정면",
+  m1_drive: "v4 기동·주행/정지", m2_route: "v4 기동·경로 선택", m3_under_fire: "v4 기동·노출과 피격", g1_aim: "v4 사격·조준 사격",
+  g2_posture: "v4 사격·교전 자세", t1_numbers: "v4 전술·수적 우위", t2_cover_fight: "v4 전술·엄폐 교전", s1_role: "v4 전술·전차 역할(전차별)",
+  s2_outnumbered: "v4 전술·열세 대응(전차별)",
+  t1_pick_fights: "v4 전술·유리한 교전", t2_peek: "v4 전술·사격 후 재배치", t3_capture: "v4 전술·거점 확보", t4_defend: "v4 전술·거점 방어(전차별)", t5_flank: "v4 전술·측면(전차별)", t6_retreat: "v4 전술·열세 후퇴(전차별)"};
+const TANK_LABEL = {tiger1: "티거 I", sherman75: "셔먼 76mm", t34_76: "T-34-85"};
+const PHASE = {starting: "시작 중", collecting: "학습 중(수집)", updating: "학습 중(PPO 갱신)", paused: "일시정지", saving: "저장 중", stopped: "중지됨", evaluating: "평가 중(학습 없음)"};
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COLORS = () => [1,2,3,4,5,6,7,8,9].map(i => css("--c" + i));
+
+let PRINT_SCALE = 0;
+let INFO = null, RUN = "", S = null, EPS = [], EPCOL = {}, SB3 = {}, SB3KEYS = [], timer = null, busy = false;
+
+function toast(msg, ms = 2600) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms); }
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+}
+const fmt = (v, d = 0) => v == null || v === "" || Number.isNaN(v) ? "-" : Number(v).toLocaleString("ko-KR", {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = (v) => v == null ? "-" : (v * 100).toFixed(0) + "%";
+function dur(s) { if (s == null || !isFinite(s)) return "-"; s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}시간 ${m}분` : m ? `${m}분 ${s % 60}초` : `${s}초`; }
+function ago(t) { return t ? dur(Date.now() / 1000 - t) + " 전" : "-"; }
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+// ------------------------------------------------------------------ 차트(외부 라이브러리 없음)
+function lineChart(cv, series, o = {}) {
+  const dpr = PRINT_SCALE || window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const pts = series.flatMap(s => s.pts);
+  g.font = "11px Segoe UI, Malgun Gothic, sans-serif";
+  if (!pts.length) { g.fillStyle = css("--muted"); g.textAlign = "center"; g.fillText("아직 자료 없음", W / 2, H / 2); cv._chart = null; return; }
+  let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0]));
+  let y0 = o.ymin ?? Math.min(...pts.map(p => p[1])), y1 = o.ymax ?? Math.max(...pts.map(p => p[1]));
+  (o.hlines || []).forEach(h => { if (o.ymin == null) y0 = Math.min(y0, h.y); if (o.ymax == null) y1 = Math.max(y1, h.y); });
+  if (x1 === x0) x1 = x0 + 1; if (y1 === y0) { y1 += 1; y0 -= o.ymin == null ? 1 : 0; }
+  if (o.ymin == null || o.ymax == null) { const pad = (y1 - y0) * 0.06; if (o.ymin == null) y0 -= pad; if (o.ymax == null) y1 += pad; }
+  const L = 48, R = 8, T = 8, B = 20, w = W - L - R, h = H - T - B;
+  const sx = x => L + (x - x0) / (x1 - x0) * w, sy = y => T + h - (y - y0) / (y1 - y0) * h;
+  g.strokeStyle = css("--grid"); g.fillStyle = css("--muted"); g.lineWidth = 1;
+  g.textAlign = "right";
+  for (let k = 0; k <= 4; k++) { const yv = y0 + (y1 - y0) * k / 4, y = Math.round(sy(yv)) + .5; g.beginPath(); g.moveTo(L, y); g.lineTo(L + w, y); g.stroke(); g.fillText(o.yfmt ? o.yfmt(yv) : +yv.toPrecision(3), L - 5, y + 4); }
+  g.textAlign = "center";
+  for (let k = 0; k <= 4; k++) { const xv = x0 + (x1 - x0) * k / 4; g.fillText(o.xfmt ? o.xfmt(xv) : fmt(xv), Math.min(Math.max(sx(xv), L + 18), L + w - 18), H - 5); }
+  (o.vlines || []).forEach(v => { if (v.x < x0 || v.x > x1) return; const x = Math.round(sx(v.x)) + .5; g.strokeStyle = v.color || css("--muted"); g.lineWidth = v.width || 1; g.setLineDash(v.dash || [3, 3]); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + h); g.stroke(); g.setLineDash([]); g.lineWidth = 1;
+    if (v.label && o.labels !== false) { g.save(); g.fillStyle = v.color || css("--muted"); g.textAlign = "left"; g.font = "10px Segoe UI, Malgun Gothic, sans-serif"; g.translate(x + 3, T + 2); g.rotate(Math.PI / 2); g.fillText(v.label, 0, 0); g.restore(); } });
+  (o.hlines || []).forEach(l => { const y = Math.round(sy(l.y)) + .5; g.strokeStyle = l.color || css("--muted"); g.setLineDash([5, 4]); g.beginPath(); g.moveTo(L, y); g.lineTo(L + w, y); g.stroke(); g.setLineDash([]); });
+  series.forEach(s => {
+    if (!s.pts.length) return;
+    g.strokeStyle = s.color; g.setLineDash(s.dash || []); g.lineWidth = s.width || 1.6; g.lineJoin = "round"; g.beginPath();
+    let prev = null;
+    s.pts.forEach(p => { const X = sx(p[0]), Y = sy(p[1]); if (prev === null || p[2] || (s.gap && p[0] - prev > s.gap)) g.moveTo(X, Y); else g.lineTo(X, Y); prev = p[0]; });
+    g.stroke();
+    s.pts.forEach((p, i) => {
+      if ((i === 0 || p[2]) && (i === s.pts.length - 1 || s.pts[i + 1][2])) {
+        g.fillStyle = s.color; g.beginPath(); g.arc(sx(p[0]), sy(p[1]), 2.5, 0, 7); g.fill();
+      }
+    });
+  });
+  g.setLineDash([]);
+  cv._chart = {series, sx, sy, x0, x1, L, w, o};
+}
+function hookTip(cv) {
+  cv.addEventListener("mousemove", e => {
+    const c = cv._chart, tip = $("tip"); if (!c) return (tip.style.display = "none");
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left;
+    const xv = c.x0 + (mx - c.L) / c.w * (c.x1 - c.x0);
+    const lines = [];
+    c.series.forEach(s => { if (!s.pts.length) return; let best = null, bd = Infinity; for (const p of s.pts) { const d = Math.abs(p[0] - xv); if (d < bd) { bd = d; best = p; } } if (best && Math.abs(c.sx(best[0]) - mx) < 30) lines.push(`<span style="color:${s.color}">●</span> ${esc(s.name)}: ${c.o.yfmt ? c.o.yfmt(best[1]) : +best[1].toPrecision(4)}`); });
+    if (!lines.length) return (tip.style.display = "none");
+    tip.innerHTML = `<div class="muted">${c.o.xfmt ? c.o.xfmt(xv) : fmt(xv)}</div>` + lines.join("<br>");
+    tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 12) + "px";
+  });
+  cv.addEventListener("mouseleave", () => ($("tip").style.display = "none"));
+}
+
+const CHARTS = [
+  {id: "agent_return", title: "개체별 독립 학습 보상", note: "서로 다른 모델 · 각 개체의 누적 스텝"},
+  {id: "succ", title: "성공률 (세부 목표별, 이동평균)", note: "점선 = 승급 기준 · 체크포인트 복귀 구간은 별도 곡선"},
+  {id: "ret", title: "에피소드 보상 합 (이동평균)", note: "목표별로 별도 집계 · 색상은 보고서와 동일"},
+  {id: "acc", title: "명중률 · 관통률 (사격·전투 단계)", note: "목표별 색상 · 실선 명중 / 점선 관통"},
+  {id: "len", title: "에피소드 길이 (결정 수, 이동평균)", note: "1 결정 = 게임 0.1초"},
+  {id: "speed", title: "학습 속도", note: "같은 모델의 연속 구간으로 계산 · 실시간 대비 배속은 결정/초 ×0.1"},
+  {id: "ppo_ent", title: "PPO: 엔트로피 · 행동 표준편차", note: "혼합 배치 전체 지표 · 목표별 분해 불가"},
+  {id: "ppo_loss", title: "PPO: 가치 손실 · 설명 분산", note: "혼합 배치 전체 지표 · 목표별 분해 불가"},
+  {id: "ppo_kl", title: "PPO: approx KL · clip 비율", note: "clip 비율은 범위를 벗어난 표본 비중"},
+];
+function buildCharts() {
+  $("charts").innerHTML = CHARTS.map(c => `<div class="chart"><div class="ct">${c.title}<span>${c.note}</span></div><div class="legend" id="lg_${c.id}"></div><canvas id="cv_${c.id}"></canvas></div>`).join("");
+  CHARTS.forEach(c => hookTip($("cv_" + c.id)));
+}
+
+// ------------------------------------------------------------------ 데이터 → 곡선
+function col(name) { return EPCOL[name]; }
+function xOf(e, i) { const m = $("xSel").value; return m === "ep" ? i + 1 : m === "time" ? (e[col("wall_time")] - EPS[0][col("wall_time")]) : e[col("global_step")]; }
+function xfmt() { const m = $("xSel").value; return m === "time" ? (v => dur(v)) : m === "ep" ? (v => fmt(v)) : (v => v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(0) + "k" : fmt(v)); }
+function thin(pts, n = 700) { if (pts.length <= n) return pts; const k = pts.length / n, out = []; for (let i = 0; i < n; i++) out.push(pts[Math.floor(i * k)]); out.push(pts[pts.length - 1]); return out; }
+function rolling(list, key, win, filter) {
+  const out = [], q = []; let s = 0;
+  list.forEach(([e, i]) => { if (filter && !filter(e)) return; const v = typeof key === "function" ? key(e) : e[col(key)]; if (v == null || Number.isNaN(v)) return; q.push(v); s += v; if (q.length > win) s -= q.shift(); out.push([xOf(e, i), s / q.length]); });
+  return thin(out);
+}
+function tankEps() {
+  const t = $("tankSel").value, ti = INFO.tanks.indexOf(t);
+  const out = []; EPS.forEach((e, i) => { if (t === "" || e[col("tank")] === ti) out.push([e, i]); }); return out;
+}
+function trainingRatePoints(episodes, selectedTank, tanks, toX) {
+  const timeCol = col("wall_time"), stepCol = col("global_step"), modelCol = col("model"), tankCol = col("tank");
+  const decisions = [], perMinute = [];
+  const windowSize = Math.max(8, Math.floor(episodes.length / 120));
+  let first = null, previous = null, startsSegment = true;
+
+  function emit(last) {
+    if (!first || !last) return;
+    const seconds = last.time - first.time, steps = last.step - first.step;
+    if (seconds < 10 || steps <= 0) return;
+    const x = toX(last.row, last.index);
+    decisions.push([x, steps / seconds, startsSegment]);
+    perMinute.push([x, (last.index - first.index) * 60 / seconds, startsSegment]);
+    startsSegment = false;
+    first = last;
+  }
+
+  episodes.forEach((row, index) => {
+    const current = {row, index, time: row[timeCol], step: row[stepCol], model: row[modelCol] || tanks[row[tankCol]] || row[tankCol]};
+    if (!Number.isFinite(current.time) || !Number.isFinite(current.step)) {
+      emit(previous);
+      first = previous = null;
+      startsSegment = true;
+      return;
+    }
+    // The counters belong to the learner; a shared policy can produce episodes for different tanks.
+    if (previous && (current.model !== previous.model || current.step < previous.step ||
+        current.time < previous.time || current.time - previous.time > 600)) {
+      emit(previous);
+      first = null;
+      startsSegment = true;
+    }
+    if (!selectedTank || current.model === selectedTank || current.model === "shared") {
+      if (!first) first = current;
+      if (current.index - first.index >= windowSize) emit(current);
+    }
+    previous = current;
+  });
+  emit(previous);
+  return {decisions, perMinute};
+}
+function legend(id, series) { $("lg_" + id).innerHTML = series.filter(s => s.pts.length).map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join(""); }
+function sb3Series(tank, key, name, color, include = () => true) {
+  const d = SB3[tank]; if (!d) return {name, color, pts: []};
+  const ki = SB3KEYS.indexOf(key), xi = SB3KEYS.indexOf("time/total_timesteps");
+  return {name, color, pts: thin(d.filter(r => r[ki] != null && include(r)).map(r => [r[xi], r[ki]]))};
+}
+
+function objectiveInfo(key) {
+  const o = S.objectives?.[key];
+  if (o && key.includes("/objective:v4/") && key.split("/").pop().includes(":")) return {name: `${(STAGE_LABEL[o.stage] || o.stage).replace("v4 ", "")} · ${key.split(":").pop()}`, color: o.color};
+  return o ? {name: `${STAGE_LABEL[o.stage] || o.stage} · ${o.label}`, color: o.color} : {name: "세부 목표 미기록", color: "#64748b"};
+}
+// 단계 하나만 볼 때 변형끼리 잘 구분되는 색(보고서와 같은 순서)
+const VAR_CAT = ["#2563eb", "#dc2626", "#15803d", "#c26708", "#9333ea", "#008b8b", "#c02679", "#687b14"];
+const TANK_DASH = {tiger1: [], sherman75: [7, 3], t34_76: [2, 3]};
+const V4PART = {기동: "1부 기동", 사격: "2부 사격", 전술: "3부 전술"};
+function v4Stage(id) { return (S.v4?.stages || []).find(s => s.id === id); }
+function groupOf(e) {
+  const key = e[col("objective")], o = S.objectives?.[key], mode = $("grpSel").value, tank = INFO.tanks[e[col("tank")]] || "";
+  const st = o && v4Stage(o.stage);
+  const opponent = e[col("duel_opponent")];
+  if (mode === "opponent" && opponent) {
+    const scripted = opponent === "scripted";
+    return {key: `${key}|opponent:${opponent}`, name: `${o?.label || key} · ${scripted ? "규칙 상대" : "저장 모델 상대"}`,
+      color: scripted ? "#09a679" : "#de862c", dash: TANK_DASH[tank]};
+  }
+  if (mode === "stage" && o) return {key: "s|" + o.stage, name: STAGE_LABEL[o.stage] || o.stage, color: st?.color || o.color};
+  if (mode === "part" && st) { const nm = st.scope === "tank" ? "3부 전술(전차별)" : V4PART[st.part] || st.part; return {key: "p|" + nm, name: nm, color: st.color}; }
+  const base = {...objectiveInfo(key)};
+  let curveKey = key;
+  const fs = $("stgFilter").value;
+  if (fs) { const variant = objParts(key, e).variant; if (variant) { curveKey += "|variant:" + variant; base.name += " · " + variant; } const i = (($("stgFilter")._variants || {})[fs] || []).indexOf(variant); if (i >= 0) base.color = VAR_CAT[i % VAR_CAT.length]; }
+  if (mode === "tank") return {key: curveKey + "|" + tank, name: base.name + " · " + (TANK_LABEL[tank] || tank), color: base.color, dash: TANK_DASH[tank]};
+  return {key: curveKey, ...base};
+}
+// 단계·세부 변형 필터: 세부 목표 키 = <단계>/objective:v4/<단계>:<변형> (v4) · <단계>/terrain:v3/<코스> · <단계>/unspecified
+function stageLabel(id) { const st = v4Stage(id); return st ? `${V4PART[st.part] || st.part} · ${st.label}` : (STAGE_LABEL[id] || id); }
+function objParts(key, e = null) {
+  const o = S.objectives?.[key]; if (!o) return {stage: "", variant: ""};
+  const recorded = e && col("variant") >= 0 ? e[col("variant")] : "";
+  const variant = recorded || (key.includes("/objective:v4/") && key.split("/").pop().includes(":") ? key.split(":").pop() : key.includes("/terrain:") ? key.split("/").pop() : "");
+  return {stage: o.stage, variant};
+}
+let FILTER_SIG = "";
+function fillFilters() {
+  const keys = Object.keys(S.objectives || {}), sig = keys.join("|") + "|" + (S.v4?.stages || []).length;
+  if (sig === FILTER_SIG) return; FILTER_SIG = sig;
+  const order = (INFO?.stages || []).map(s => s.id), stages = {};
+  keys.forEach(k => { const p = objParts(k); if (!p.stage) return; (stages[p.stage] ||= new Set()); if (p.variant) stages[p.stage].add(p.variant); });
+  const ids = Object.keys(stages).sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
+  const cur = $("stgFilter").value;
+  $("stgFilter").innerHTML = `<option value="">전체 단계</option>` + ids.map(id => `<option value="${esc(id)}">${esc(stageLabel(id))}</option>`).join("");
+  $("stgFilter").value = ids.includes(cur) ? cur : "";
+  $("stgFilter")._variants = Object.fromEntries(ids.map(id => {
+    const def = v4Stage(id)?.variants || (INFO.stages || []).find(s => s.id === id)?.variants || [], have = [...stages[id]];
+    return [id, [...def, ...have.filter(v => !def.includes(v))]];
+  }));
+  fillVariants();
+}
+function fillVariants() {
+  const st = $("stgFilter").value, vs = ($("stgFilter")._variants || {})[st] || [], cur = $("varFilter").value;
+  const notes = v4Stage(st)?.variant_notes || {};
+  $("varFilter").innerHTML = `<option value="">전체 변형</option>` + vs.map(v => `<option value="${esc(v)}" title="${esc(notes[v] || "")}">${esc(v)}${notes[v] ? " — " + esc(notes[v]).slice(0, 28) : ""}</option>`).join("");
+  $("varFilter").value = vs.includes(cur) ? cur : ""; $("varFilter").disabled = !vs.length;
+}
+function filterPred() {
+  const st = $("stgFilter").value, va = $("varFilter").value;
+  if (!st) return null;
+  return e => { const p = objParts(e[col("objective")], e); return p.stage === st && (!va || p.variant === va); };
+}
+function filterText() {
+  const st = $("stgFilter").value, va = $("varFilter").value, t = $("tankSel").value;
+  return (st ? stageLabel(st) + (va ? " · " + va : " · 모든 변형") : "모든 단계") + " · " + (t ? (TANK_LABEL[t] || t) : "모든 전차");
+}
+function objectiveSeries(list, metric, win, predicate = () => true) {
+  const groups = new Map();
+  // A restored checkpoint can move policy steps backwards. Never connect those
+  // runs across the reset or carry the old moving-average window into the new run.
+  const previous = new Map(), segments = new Map();
+  list.forEach(([e, i]) => {
+    const model = e[col("model")] || e[col("current_stage")] + "|" + e[col("tank")];
+    const step = e[col("global_step")], last = previous.get(model);
+    if (last != null && step < last) segments.set(model, (segments.get(model) || 0) + 1);
+    previous.set(model, step);
+    if (!predicate(e)) return;
+    const g = groupOf(e), segment = segments.get(model) || 0;
+    const key = g.key + "|model:" + model + "|segment:" + segment;
+    const tank = e[col("model")];
+    const suffix = tank && tank !== "shared" && $("grpSel").value !== "tank" ? " · " + (TANK_LABEL[tank] || tank) : "";
+    if (!groups.has(key)) groups.set(key, {...g, name: g.name + suffix, segment, rows: []});
+    groups.get(key).rows.push([e, i]);
+  });
+  return [...groups.values()].map(g => ({name: g.name + (g.segment ? ` · 재개 ${g.segment + 1}` : ""), color: g.color,
+    dash: g.segment ? [5, 3] : g.dash, pts: rolling(g.rows, metric, win)}));
+}
+function changeLines() {
+  const xm = $("xSel").value, t = $("tankSel").value;
+  return (S.curriculum_log || []).filter(p => !t || p.tank === t || p.tank === "shared").map(p => {
+    const x = xm === "step" ? p.global_step : xm === "time" && EPS.length ? p.wall_time - EPS[0][col("wall_time")] : EPS.findIndex(e => e[col("global_step")] >= p.global_step) + 1;
+    const branch = p.reason === "branch" || p.to === "branch_tanks";
+    const manual = p.reason === "manual";
+    const rb = String(p.reason || "").startsWith("rollback") || p.reason === "collapse_no_backup";
+    if (rb) return {x, color: "#dc2626", width: 2, dash: [6, 2],
+      label: p.reason === "rollback" ? `↺ 자동 복구 → ${fmt(p.restored_step)}` : p.reason === "rollback_limit" ? "⏸ 복구 한도 초과" : "⚠ 망가짐(백업 없음)"};
+    return {x, color: branch ? "#9333ea" : manual ? "#c26708" : undefined, width: branch ? 2 : 1, dash: branch ? [] : [3, 3],
+      label: branch ? (p.to === "branch_tanks" ? "공통 완료 → 전차별 분기" : `⑂ ${TANK_LABEL[p.tank] || p.tank}`) : `▶ ${STAGE_LABEL[p.to] || p.to}`};
+  });
+}
+
+function drawCharts() {
+  if (!INFO || !S) return;
+  const agents = Object.keys(S.individuals || {});
+  const agentCurves = agents.flatMap(agent => {
+    const records = (S.individual_progress || []).filter(r => r.agent === agent);
+    return [...new Set(records.map(r => r.reward_version || 2))].map(version => ({name: `${agent} · 보상 v${version}`, color: S.individual_curve_colors?.[agent + '/v' + version] || S.individual_colors[agent], pts: records.filter(r => (r.reward_version || 2) === version).map(r => [r.step, r.reward])}));
+  });
+  $("cv_agent_return").closest(".chart").hidden = !agentCurves.some(s => s.pts.length);
+  lineChart($("cv_agent_return"), agentCurves); legend("agent_return", agentCurves);
+  fillFilters();
+  const C = COLORS(), win = +$("winSel").value, fp = filterPred(), list = fp ? tankEps().filter(([e]) => fp(e)) : tankEps(), xf = xfmt();
+  const vlines = changeLines();
+  const succ = objectiveSeries(list, "success", win);
+  const cs = S.status?.curriculum, current = cs?.terrain;
+  const key = Object.keys(S.objectives || {}).find(k => k === `${cs?.stage}/terrain:v3/${current?.course}`);
+  const fst = $("stgFilter").value && v4Stage($("stgFilter").value);
+  const hl = fst ? [{y: fst.threshold, color: fst.color}]
+    : (current?.threshold ?? cs?.threshold) ? [{y: current?.threshold ?? cs.threshold, color: key ? S.objectives[key].color : C[cs.stage_idx % 9]}] : [];
+  $("filterSub").textContent = fp ? `${fmt(list.length)}판` : "";
+  lineChart($("cv_succ"), succ, {ymin: 0, ymax: 1, yfmt: v => (v * 100).toFixed(0) + "%", xfmt: xf, vlines, hlines: hl}); legend("succ", succ);
+  const ret = objectiveSeries(list, "return", win);
+  lineChart($("cv_ret"), ret, {xfmt: xf, vlines}); legend("ret", ret);
+  const shoot = e => INFO.stages[e[col("stage_idx")]]?.kind !== "drive";
+  const acc = [
+    ...objectiveSeries(list, e => e[col("shots")] > 0 ? e[col("hits")] / e[col("shots")] : null, win, shoot).map(s => ({...s, name: s.name + " · 명중률"})),
+    ...objectiveSeries(list, e => e[col("hits")] > 0 ? e[col("pens")] / e[col("hits")] : null, win, shoot).map(s => ({...s, name: s.name + " · 관통률", dash: [5, 3]})),
+  ];
+  $("cv_acc").closest(".chart").hidden = !acc.some(s => s.pts.length);
+  lineChart($("cv_acc"), acc, {ymin: 0, xfmt: xf, vlines, yfmt: v => v.toFixed(2)}); legend("acc", acc);
+  const len = objectiveSeries(list, "decisions", win);
+  lineChart($("cv_len"), len, {ymin: 0, xfmt: xf, vlines}); legend("len", len);
+  const rate = trainingRatePoints(EPS, $("tankSel").value, INFO.tanks, xOf);
+  const spd = [{name: "결정/초", color: C[0], pts: rate.decisions}, {name: "에피소드/분", color: C[3], pts: rate.perMinute}];
+  lineChart($("cv_speed"), spd, {ymin: 0, xfmt: xf}); legend("speed", spd);
+  // PPO
+  const tk = $("tankSel").value || S.status?.tank || Object.keys(SB3)[0];
+  const sf = v => v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : (v / 1e3).toFixed(0) + "k";
+  const commandVersion = SB3KEYS.indexOf("train/command_likelihood_version");
+  const ent = [sb3Series(tk, "train/entropy_loss", "연속 출력 엔트로피 손실", C[4], r => !r[commandVersion]),
+    sb3Series(tk, "train/entropy_loss", "게임 명령 엔트로피 손실", C[3], r => r[commandVersion] === 1),
+    sb3Series(tk, "train/entropy_loss", "시점별 게임 명령 엔트로피 손실", C[0], r => r[commandVersion] === 2),
+    sb3Series(tk, "train/std", "행동 표준편차", C[5])];
+  const drive = sb3Series(tk, "train/drive_std", "좌우 트랙 표준편차", C[2]);
+  if (drive.pts.length) ent.push(drive);
+  lineChart($("cv_ppo_ent"), ent, {xfmt: sf}); legend("ppo_ent", ent);
+  const vl = [sb3Series(tk, "train/value_loss", "가치 손실", C[1]), sb3Series(tk, "train/explained_variance", "설명 분산", C[2])];
+  lineChart($("cv_ppo_loss"), vl, {xfmt: sf}); legend("ppo_loss", vl);
+  const kl = [sb3Series(tk, "train/approx_kl", "approx KL", C[0]), sb3Series(tk, "train/clip_fraction", "clip 비율", C[3])];
+  const range = sb3Series(tk, "train/clip_range", "", C[0]).pts.at(-1)?.[1];
+  $("cv_ppo_kl").closest(".chart").querySelector(".ct span").textContent = range == null
+    ? "clip 비율은 범위를 벗어난 표본 비중"
+    : `clip 범위 ±${fmt(range, 2)} · clip 비율은 범위를 벗어난 표본 비중`;
+  lineChart($("cv_ppo_kl"), kl, {ymin: 0, xfmt: sf}); legend("ppo_kl", kl);
+}
+
+// ------------------------------------------------------------------ PDF
+async function savePdf(path, body, btn) {
+  const label = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = "PDF 만드는 중…"; }
+  try {
+    const r = await api(path, body);
+    const a = document.createElement("a"); a.href = r.url; a.download = r.file; document.body.appendChild(a); a.click(); a.remove();
+    toast(`PDF 저장: ${r.file} (실행 폴더에도 남습니다)`, 4000);
+  } catch (e) { toast("PDF 실패: " + e.message + " — 보고서를 새 창에서 열고 Ctrl+P → 'PDF로 저장'도 됩니다", 8000); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = label; } }
+}
+async function chartsPdf() {
+  if (!S) return;
+  // 인쇄는 흰 바탕: 잠깐 밝은 테마 + 고해상도로 다시 그려 이미지로 뜬 뒤 되돌린다
+  const root = document.documentElement, prevTheme = root.dataset.theme;
+  root.dataset.theme = "light"; PRINT_SCALE = 2.5; drawCharts();
+  const figs = [...document.querySelectorAll("#charts .chart")].filter(c => !c.hidden && c.querySelector("canvas")?._chart).map(c => {
+    const cv = c.querySelector("canvas"), out = document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
+    const g = out.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, out.width, out.height); g.drawImage(cv, 0, 0);
+    return `<figure><div class="t">${c.querySelector(".ct").innerHTML}</div><div class="lg">${c.querySelector(".legend").innerHTML}</div><img src="${out.toDataURL("image/png")}"></figure>`;
+  });
+  PRINT_SCALE = 0; if (prevTheme === undefined) delete root.dataset.theme; else root.dataset.theme = prevTheme; drawCharts();
+  const now = new Date(), stamp = now.toLocaleString("ko-KR");
+  const st = $("stgFilter").value, va = $("varFilter").value;
+  const page = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>학습 곡선 ${esc(RUN)}</title><style>
+body{font-family:'Malgun Gothic',system-ui,sans-serif;color:#1b1f24;margin:0}h1{font-size:18px;margin:0 0 2px}.m{color:#667080;font-size:12px;margin:0 0 10px}
+figure{margin:0 0 12px;break-inside:avoid}figure .t{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}figure .t span{font-weight:400;color:#667080;font-size:11px}
+.lg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:#444;margin:2px 0}.lg i{display:inline-block;width:10px;height:3px;margin-right:3px;vertical-align:middle}
+img{width:100%;border:1px solid #e3e6ea;border-radius:4px}</style></head><body>
+<h1>학습 곡선 — ${esc(RUN)}</h1><p class="m">${esc(filterText())} · 가로축 ${esc($("xSel").selectedOptions[0].text)} · 이동평균 ${esc($("winSel").value)} · 곡선 묶기 ${esc($("grpSel").selectedOptions[0].text)} · ${esc(stamp)}</p>
+${figs.join("")}</body></html>`;
+  const name = "charts_" + [st || "all", va, $("tankSel").value].filter(Boolean).join("_") + "_" + [now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes()].map(v => String(v).padStart(2, "0")).join("");
+  await savePdf("/api/pdf_html", {run: RUN, name, html: page}, $("btnChartsPdf"));
+}
+
+// ------------------------------------------------------------------ 화면 갱신
+function kpi(k, v, s = "", bar = null) {
+  let b = "";
+  if (bar) b = `<div class="bar"><i style="width:${Math.min(100, Math.max(0, bar.v * 100))}%;${bar.color ? "background:" + bar.color : ""}"></i>${bar.mark != null ? `<b style="left:${bar.mark * 100}%"></b>` : ""}</div>`;
+  return `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div>${b}</div>`;
+}
+function render() {
+  const st = S.status || {}, cs = st.curriculum || {}, alive = S.alive;
+  if ($("grpSel").dataset.run !== RUN) {
+    $("grpSel").value = S.v6 ? "opponent" : "obj";
+    $("grpSel").dataset.run = RUN;
+  }
+  const stageKey = (S.stage_ids || []).join(",");
+  if ($("stageSel").dataset.stages !== stageKey) { fillStageSelects(); $("stageSel").dataset.stages = stageKey; }
+  const ph = alive ? (st.phase || "starting") : (st.phase && st.phase !== "stopped" ? "끊김" : "stopped");
+  const b = $("badge"); b.className = "badge " + (ph === "paused" ? "pause" : ph === "updating" ? "upd" : alive ? "run" : "");
+  $("badgeText").textContent = alive ? (PHASE[ph] || ph) : (ph === "끊김" ? "응답 없음(꺼짐?)" : "중지됨");
+  // 버튼 상태
+  $("btnPause").disabled = !alive || st.paused; $("btnResume").disabled = !alive || !st.paused;
+  if (S.v7 && !S.run_json?.sessions && S.run_json?.preparation === "ready") {
+    $("badgeText").textContent = "준비 완료 · 0스텝";
+  }
+  $("btnStop").disabled = !alive || st.stop_requested; $("btnCkpt").disabled = !alive;
+  ["btnRec", "btnReview", "btnStage"].forEach(id => $(id).disabled = !alive);
+  $("btnEnvs").disabled = !S.run_json?.args;
+  $("ctlNote").textContent = alive ? "" : "학습이 돌고 있지 않습니다. 환경 수 적용 = 저장된 정책에서 이어서 다시 시작.";
+  const setIf = (id, v) => { if (document.activeElement !== $(id) && !$(id)._dirty && v != null) $(id).value = v; };
+  setIf("nEnvs", st.n_envs ?? S.run_json?.args?.n_envs); setIf("recEvery", st.record_every); setIf("reviewProb", st.review_prob);
+  if (document.activeElement !== $("speedCap")) { const v = String(st.speed_cap ?? 0); if (![...$("speedCap").options].some(o => o.value === v)) $("speedCap").add(new Option(v + "배", v)); $("speedCap").value = v; }
+  if (document.activeElement !== $("stageSel") && cs.stage) $("stageSel").value = cs.stage;
+  // KPI
+  const target = st.target_timesteps, steps = st.num_timesteps || 0;
+  const eta = target && st.steps_per_s > 0 ? (target - steps) / st.steps_per_s : null;
+  const C = COLORS();
+  const rot = st.rotate ? ` · 교대 ${st.rotate.cycle}/${st.rotate.cycles}` : "";
+  const tc = cs.terrain, rate = tc?.success_rate ?? cs.success_rate, threshold = tc?.threshold ?? cs.threshold;
+  const isV6 = Boolean(S.v6);
+  const arcade = Boolean(S.v7);
+  const stageNumber = (S.stage_ids || []).indexOf(cs.stage) + 1;
+  $("kpis").innerHTML = [
+    kpi("학습 전차", TANK_LABEL[st.tank] || st.tank || "-", (st.learner_policy || "").split("/").pop() + rot),
+    kpi("현재 단계", cs.stage ? `${stageNumber ? `${stageNumber}/${S.stage_ids.length} ` : ""}${STAGE_LABEL[cs.stage] || cs.stage}` : "-", tc ? `${tc.index + 1}/${tc.count} ${esc(tc.label)} · ${tc.fixed ? "고정 연습" : "자동 승급"}` : cs.stage ? arcade ? `현재 단계 ${fmt(cs.episodes_in_stage)}판` : cs.battle ? `단계 수집 ${fmt(cs.battle.steps_in_stage)} / 최소 ${fmt(cs.battle.min_steps)} 스텝` : `단계 안 ${fmt(cs.episodes_in_stage)}판 (최소 ${fmt(cs.min_episodes)}, 최대 ${fmt(cs.max_episodes)})` : ""),
+    kpi(isV6 ? "맵별 승률 평균" : cs.battle ? "자기 대전 승률 (참고)" : "성공률 / 승급 기준", cs.stage ? (cs.battle ? pct(rate) : `${pct(rate)} / ${threshold ? pct(threshold) : "마지막"}`) : "-", tc ? `${tc.label} 최근 ${tc.episodes}/${tc.window}판` : cs.window ? `${isV6 ? "맵당 최대 " : "최근 "}${cs.window}판` : "", cs.stage ? {v: rate, mark: threshold, color: threshold && rate >= threshold ? css("--ok") : null} : null),
+    kpi("초당 결정 수", fmt(st.steps_per_s, 0), `환경 ${st.n_envs ?? "-"}개 · 환경당 ${st.n_envs ? fmt(st.steps_per_s / st.n_envs, 0) : "-"}`),
+    kpi("실시간 대비", st.realtime_x ? `×${fmt(st.realtime_x, 0)}` : "-", st.speed_cap ? `제한 ×${st.speed_cap}` : "제한 없음(최대 속도)"),
+    kpi("에피소드", fmt(S.ep_total), `${fmt((st.episodes_per_s || 0) * 60, 1)}판/분`),
+    kpi("진행", target ? `${fmt(steps / 1e6, 2)}M / ${fmt(target / 1e6, 2)}M` : fmt(steps), eta ? `남은 시간 약 ${dur(eta)}` : "", target ? {v: steps / target} : null),
+    kpi("마지막 저장", st.last_save?.t ? ago(st.last_save.t) : "-", (st.last_save?.version || "").split("/").pop()),
+  ].join("");
+  // 커리큘럼 띠
+  const tank = st.tank || $("tankSel").value, ti = INFO.tanks.indexOf(tank), win = 100;
+  const recent = {};
+  for (let i = EPS.length - 1; i >= 0; i--) { const e = EPS[i]; if (ti >= 0 && e[col("tank")] !== ti) continue; const s = e[col("stage_idx")]; (recent[s] ||= []); if (recent[s].length < win) recent[s].push(e[col("success")]); }
+  const curIdx = (INFO.stages || []).findIndex(s => s.id === cs.stage);
+  $("stages").innerHTML = visibleStages().map(({s, i}) => { const r = recent[i]; const rate = r ? r.reduce((a, b) => a + b, 0) / r.length : null;
+    return `<div class="stage ${i < curIdx ? "done" : i === curIdx ? "cur" : ""}" data-stage="${s.id}"><div class="n">${s.v7 ? "V7 " + (S.stage_ids.indexOf(s.id) + 1) : s.v6 ? "V6 " + (["v6_1v1", "v6_1v2", "v6_1v3", "v6_1v6"].indexOf(s.id) + 1) : s.final ? "최종" : s.battle ? "전투 " + (["battle_flat", "battle_terrain", "battle_roles"].indexOf(s.id) + 1) : s.v4 ? "v4 " + (i - V1_COUNT() + 1) : "v1 " + (i + 1)}단계 · 기준 ${s.v7 ? (s.promote ? pct(s.promote.threshold) : "계속 학습") : s.battle ? (s.min_steps ? "교전 지표" : "계속 학습") : s.promote ? pct(s.promote.threshold) : "-"}</div><div class="t">${(STAGE_LABEL[s.id] || s.id).replace("v4 ", "")}</div><div class="r">${rate == null ? "&nbsp;" : `최근 ${pct(rate)} (${r.length}판)`}</div></div>`; }).join("");
+  $("curSub").textContent = arcade ? "각 단계에서 최근 경기의 성공률로 승급합니다." : isV6 ? "맵마다 최근 경기로 승급 기준을 검사합니다." : cs.battle ? "자기 대전 승률은 참고 지표입니다. 공통 단계는 명중·관통·교전 완료 기준으로 진행합니다." : st.review_prob != null ? `복습 확률 ${pct(st.review_prob)} · 승급은 최근 판 성공률이 기준을 넘고 최소 판 수를 채우면 자동` : "";
+  $("battleProgress").innerHTML = isV6 ? renderV6Progress(tank, cs) : cs.battle ? `<div class="tableWrap"><table><thead><tr><th>전투 배치 × 전차</th><th>최근 판수</th><th>명중 발생</th><th>관통 발생</th><th>교전 완료</th>${cs.stage === "final_1v6" ? "<th>생존</th><th>가린 채 관측</th><th>2대+ 노출</th>" : ""}</tr></thead><tbody>${Object.entries(cs.battle.metrics || {}).map(([key, m]) => `<tr><td>${esc(key)}</td><td>${m.episodes}/40</td><td>${pct(m.hit)}</td><td>${pct(m.pen)}</td><td>${pct(m.resolved)}</td>${cs.stage === "final_1v6" ? `<td>${pct(m.survived)}</td><td>${pct(m.overwatch)}</td><td>${pct(m.multi_seen)}</td>` : ""}</tr>`).join("")}</tbody></table></div>` : "";
+  $("terrainLessons").innerHTML = tc ? `<p class="hint">목표점 5m 안 · 속도 1m/s 이하 · 0.6초 정지 → 다음 목표. 20초 무진전 시 종료. ${tc.fixed ? "선택한 코스 고정 연습" : `각 코스 최근 ${tc.window}판 기준으로 승급하며, 시간 경과만으로 건너뛰지 않습니다.`}</p>` +
+    `<div class="stages">${tc.courses.map((c, i) => `<div class="stage ${i === tc.index ? "cur" : ""}"><div class="n">시험공간 ${i + 1}</div><div class="t">${esc(c.label)}</div><div class="r">${pct(c.success_rate)} · ${c.episodes}판</div></div>`).join("")}</div>` +
+    ((S.terrain_recent || []).length ? `<p class="hint">최근 시험: ${S.terrain_recent.slice(-5).map(r => `${esc(r.course)} ${r.success === "1" ? "성공" : esc(r.reason)} · 잔여 ${esc(r.best_remaining_m)}m`).join(" / ")}</p>` : "") : "";
+  renderArcadeMap(); renderCurriculumMap(); renderTanks(); renderPromos(); renderEpisodes(); renderJobs();
+  $("log").textContent = S.log_tail || "(로그 없음 — 대시보드에서 시작한 학습만 train_log.txt 에 남습니다)";
+  if (!$("log")._user) $("log").scrollTop = 1e9;
+  const rj = S.run_json || {};
+  $("runInfo").innerHTML = rj.args ? `세션 ${rj.sessions}회 · 시작 ${esc(rj.started)} · git ${esc((rj.git_commit || "").slice(0, 8) || "-")} · Godot ${esc(rj.godot || "-")} · torch ${esc(rj.torch)} · SB3 ${esc(rj.sb3)} · 관측 ${rj.obs_size} / 행동 ${rj.act_size}<br>게임: <code>${esc(rj.args.godot)}</code>` : "-";
+  if (arcade) $("runInfo").textContent = `V7 Godot · 세션 ${rj.sessions}회 · 관측 ${rj.obs_size} / 행동 ${rj.act_size}`;
+  for (const id of ["btnDevice", "speedCap", "btnRec", "btnReview", "btnStage"]) {
+    $(id).closest(".ctl").hidden = arcade;
+  }
+  $("showV1").closest("label").hidden = arcade;
+  $("v1FinalPanel").hidden = arcade || !showV1();
+  renderHardware();
+  if (!$("trainDevice")._dirty) {
+    const requested = st.runtime?.requested_device || INFO.settings.device || "auto";
+    $("trainDevice").value = requested.startsWith("cuda") ? "cuda" : requested;
+  }
+  const evaluation = st.mode === "evaluation";
+  $("btnEvaluate").disabled = evaluation;
+  $("btnIndependent").disabled = evaluation || st.mode === "independent" && alive;
+  if (st.mode === "independent") ["btnStage", "btnReview", "btnEnvs", "btnDevice"].forEach(id => $(id).disabled = true);
+  if (evaluation) {
+    ["btnPause", "btnResume", "btnStop", "btnCkpt", "btnRec", "btnReview", "btnStage", "btnEnvs", "btnDevice"].forEach(id => $(id).disabled = true);
+    $("ctlNote").textContent = "모델을 갱신하지 않는 별도 평가 실행입니다.";
+  }
+  const evaluationStatus = st.evaluation;
+  $("evalSummary").innerHTML = evaluationStatus ? `완료 ${evaluationStatus.completed}/${evaluationStatus.total}판 · 원본 ${esc(evaluationStatus.source_run)} · <a target="_blank" href="/files/${encodeURIComponent(RUN)}/evaluation_report.html">최종 시험 보고서</a>` + Object.entries(S.evaluation || {}).map(([mode, r]) => `<p>${esc(mode)}: 티거 ${r.tiger_wins}승 / 연합군 ${r.allied_wins}승 / 무승부 ${r.draws}</p>`).join("") : "학습·원본 기록을 변경하지 않고 별도 평가 실행에 결과와 리플레이를 저장합니다.";
+  if (evaluation && st.error) $("evalSummary").innerHTML = `<p class="bad">${esc(st.error)}</p>` + $("evalSummary").innerHTML;
+  drawCharts();
+}
+// 단계 설명(툴팁): v4 는 서버의 커리큘럼 정의에서, v1 은 여기 고정 문구
+const V1_TIP = {drive: "빈 맵 웨이포인트 주행", drive_terrain: "장애물·숲·경사가 있는 시험 코스 주행", gunnery_static: "정지 표적 사격(포수 조준경 고정)",
+  gunnery_moving: "움직이는 표적 사격(포수 조준경 고정)", gunnery_search: "시점 자유: 둘러보고 찾아서 쏘기", duel_scripted: "1대1 vs 규칙 AI",
+  duel_selfplay: "1대1 vs 상대 전차의 학습된 정책", team_scripted: "티거 1 vs 연합군 3(규칙 AI)", team_selfplay: "티거 1 vs 셔먼 3 + T-34 2 자기대전", final_battle: "티거 1 vs 연합군 6 빠른 교전"};
+function stageInfo(id) { return (INFO?.stages || []).find(s => s.id === id) || {}; }
+function stageTip(id, variant) {
+  const s = stageInfo(id);
+  if (s.v7) return `<b>${esc(s.label)}</b><div>${esc(s.goal)}</div>` + (s.promote
+    ? `<div>최근 ${s.promote.window}판 중 성공률 ${pct(s.promote.threshold)} 이상으로 승급</div>` : "<div>최종 단계</div>");
+  if (!s.v4) return `<b>${esc(STAGE_LABEL[id] || id)} (이전 버전 v1)</b>${esc(V1_TIP[id] || "")}`;
+  const notes = s.variant_notes || {};
+  const vs = variant ? [[variant, notes[variant]]] : Object.entries(notes);
+  const promotion = s.promote;
+  const v6Progress = promotion ? `맵마다 최근 ${promotion.window}판 · 승률 ${pct(promotion.win)} · 결판율 ${pct(promotion.resolved)}` +
+    (promotion.path_m > 0 ? ` · 이동 거리 중앙값 ${fmt(promotion.path_m)}m` : "") : "설정한 스텝 동안 계속 학습";
+  return `<b>${esc((STAGE_LABEL[id] || id).replace("v4 ", ""))}</b>` +
+    (s.lesson ? `<div><span class="muted">원인 → 결과</span> ${esc(s.lesson)}</div>` : "") +
+    `<div><span class="muted">학습</span> ${esc(s.learn)}</div><div><span class="muted">목표</span> ${esc(s.goal)}</div>` +
+    (s.v6 ? `<div><span class="muted">${promotion ? "승급" : "진행"}</span> ${v6Progress}</div>` : s.battle ? `<div><span class="muted">진행</span> ${s.min_steps ? `최소 ${fmt(s.min_steps)}스텝 후 배치 × 전차별 최근 40판: 명중 발생 35%, 관통 발생 15%, 전멸 종료 25%` : "설정한 스텝 동안 계속 학습"}</div>` : s.promote ? `<div><span class="muted">승급</span> 변형마다(공통 모델은 변형 × 전차마다) 최근 ${s.promote.window}판 성공률 ${pct(s.promote.threshold)} 이상</div>` : "") +
+    (vs.length ? `<div class="muted" style="margin-top:4px">변형 — 같은 과제 안에서 이기는 선택이 다르다</div><ul>${vs.map(([k, v]) => `<li><b style="display:inline">${esc(k)}</b> ${esc(v || "")}</li>`).join("")}</ul>` : "");
+}
+function hookRichTips() {
+  document.addEventListener("mouseover", e => {
+    const el = e.target.closest?.("[data-tip],[data-stage]"); const tip = $("tip");
+    if (!el) { if (tip.classList.contains("rich")) { tip.style.display = "none"; tip.classList.remove("rich"); } return; }
+    tip.innerHTML = el.dataset.stage ? stageTip(el.dataset.stage, el.dataset.variant) : esc(el.dataset.tip);
+    tip.classList.add("rich"); tip.style.display = "block";
+  });
+  document.addEventListener("mousemove", e => {
+    const tip = $("tip"); if (!tip.classList.contains("rich")) return;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px";
+    tip.style.top = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px";
+  });
+}
+function showV1() { return $("showV1").checked; }
+// 커리큘럼별 단계 묶음(시작 단계 목록·단계 지도 공통)
+function stageGroup(curriculum) {
+  return (INFO.stages || []).filter(s => curriculum === "v7" ? s.v7 : curriculum === "v6" ? s.v6 : curriculum === "final" ? s.final
+    : curriculum === "battle" ? s.battle && !s.final && !s.v6 : curriculum === "v4" ? s.v4 && !s.battle && !s.v7 : !s.v4);
+}
+function V1_COUNT() { return (INFO.stages || []).filter(s => !s.v4).length; }
+function visibleStages() {
+  const cur = String(S?.status?.curriculum?.stage || "");
+  const only = S?.v7 || cur.startsWith("v7_") ? (s => s.v7) : S?.v6 || cur.startsWith("v6_") ? (s => s.v6) : cur.startsWith("final_") ? (s => s.final) : null;
+  return (INFO.stages || []).map((s, i) => ({s, i})).filter(({s}) => only ? only(s)
+    : S?.status?.curriculum?.battle ? s.battle && !s.v6 && !s.final || showV1() && !s.v4 : !s.v7 && (s.v4 || showV1()));
+}
+function fillStageSelects() {
+  const opts = visibleStages().map(({s, i}) => `<option value="${s.id}" title="${esc((s.learn || V1_TIP[s.id] || "") + (s.goal ? " / 목표: " + s.goal : ""))}">${i + 1}. ${STAGE_LABEL[s.id]}</option>`).join("");
+  const cur = $("stageSel").value;
+  $("stageSel").innerHTML = (INFO.stages || []).filter(s => (S?.stage_ids || []).includes(s.id))
+    .map(s => `<option value="${s.id}">${esc(STAGE_LABEL[s.id] || s.label || s.id)}</option>`).join("");
+  if (cur) $("stageSel").value = cur;
+  $("startForm").start_stage.innerHTML = `<option value="">처음(1단계) / 저장된 단계</option>` + opts;
+  $("v1FinalPanel").hidden = !showV1();
+}
+
+// ---------------------------------------------------------------- 기록 모음
+let REC = null, recList = [], recIdx = -1;
+async function loadRecords() {
+  try { REC = await api("/api/records"); } catch (e) { $("recSub").textContent = "불러오기 실패: " + e.message; return; }
+  const runSel = $("recRun"), cur = runSel.value;
+  runSel.innerHTML = `<option value="">모든 실행</option>` + REC.runs.map(r => `<option value="${esc(r.run)}">${esc(r.run)}${r.v4 ? " · v4" : ""}</option>`).join("");
+  runSel.value = cur;
+  const stages = [...new Set(REC.records.map(r => r.stage))];
+  const st = $("recStage"), cs = st.value;
+  st.innerHTML = `<option value="">전체</option>` + stages.map(x => `<option value="${esc(x)}">${esc((STAGE_LABEL[x] || x).replace("v4 ", ""))}</option>`).join(""); st.value = cs;
+  if ($("recTank").options.length === 1) INFO.tanks.forEach(t => $("recTank").add(new Option(TANK_LABEL[t], t)));
+  renderRecords();
+}
+function renderRecords() {
+  if (!REC) return;
+  const run = $("recRun").value, ver = $("recVer").value, stg = $("recStage").value, tank = $("recTank").value, res = $("recRes").value;
+  // 실행 필터가 "모든 실행"이면 지금 대시보드에서 보고 있는 실행의 보고서만 보여 준다(다른 실행 보고서가 섞여 보이지 않게)
+  const reportRun = run || RUN;
+  const runInfo = REC.runs.filter(r => (!reportRun || r.run === reportRun) && (!ver || (ver === "v4") === r.v4) && r.reports.length);
+  $("recRunReports").innerHTML = runInfo.length ? "실행 보고서: " + runInfo.map(r => r.reports.map(f => `<a target="_blank" href="/files/${encodeURIComponent(r.run)}/${f}" data-rec-run="${esc(r.run)}" data-rec-file="${f}">${esc(r.run)} · ${f.startsWith("training") ? "학습 보고서" : f.startsWith("analysis/") ? "명중·지근탄 통합 분석" : "평가 보고서"}</a>`).join(" · ")).join(" · ") : `${reportRun ? esc(reportRun) + " " : ""}실행 보고서 없음 — 위 작업 패널의 "학습 보고서 만들기"로 만듭니다.`;
+  recList = REC.records.filter(r => (!run || r.run === run) && (!ver || (ver === "v4") === r.v4) && (!stg || r.stage === stg) && (!tank || r.tank === tank) && (!res || String(+r.success) === res));
+  $("recSub").textContent = `경기 보고서 ${recList.length}개 / 전체 ${REC.records.length}개 · 실행 ${REC.runs.length}개`;
+  const reasonL = {objective_reached: "목표 도달", survived: "생존", enemies_destroyed: "적 전멸", target_hit: "명중", zone_held: "구역 점유", learner_knocked_out: "격파당함", time_limit: "시간 초과"};
+  $("recTable").innerHTML = `<tr><th>시각</th><th>실행</th><th>모델 · 스텝</th><th>전차</th><th>단계 · 변형</th><th>결과</th><th class="num">보상</th><th class="num">길이(초)</th></tr>` +
+    (recList.length ? recList.slice(0, 300).map((r, k) => `<tr data-k="${k}" class="${k === recIdx ? "sel" : ""}"><td>${r.t ? new Date(r.t * 1000).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "-"}</td><td>${esc(r.run)}</td><td class="muted">${esc(r.policy.split("/").slice(1).join(" · "))}</td><td>${TANK_LABEL[r.tank] || esc(r.tank)}</td><td data-stage="${esc(r.stage)}" data-variant="${esc(r.variant)}">${esc((STAGE_LABEL[r.stage] || r.stage).replace("v4 ", ""))}${r.variant ? " · " + esc(r.variant) : ""}</td><td class="${r.success ? "ok" : "bad"}">${r.success ? "성공" : "실패"} <span class="muted">${esc(reasonL[r.reason] || r.reason)}</span></td><td class="num">${fmt(r.return, 2)}</td><td class="num">${fmt(r.dur, 1)}</td></tr>`).join("") +
+      (recList.length > 300 ? `<tr><td colspan="8" class="muted">최근 300개만 표시 — 조건을 좁히세요</td></tr>` : "")
+      : `<tr><td colspan="8" class="muted">조건에 맞는 보고서 없음</td></tr>`);
+}
+function openRecord(k) {
+  if (k < 0 || k >= recList.length) return;
+  recIdx = k; const r = recList[k], url = "/files/" + r.report.split("/").map(encodeURIComponent).join("/");
+  $("recViewer").hidden = false; $("recFrame").src = url; $("recOpen").href = url;
+  $("recTitle").textContent = `${k + 1}/${recList.length} · ${r.run} · ${TANK_LABEL[r.tank] || r.tank} · ${(STAGE_LABEL[r.stage] || r.stage).replace("v4 ", "")}${r.variant ? " · " + r.variant : ""} · ${r.success ? "성공" : "실패"}`;
+  $("recPrev").disabled = k <= 0; $("recNext").disabled = k >= recList.length - 1;
+  [...$("recTable").rows].forEach(tr => tr.classList.toggle("sel", +tr.dataset.k === k));
+}
+function wireRecords() {
+  ["recRun", "recVer", "recStage", "recTank", "recRes"].forEach(id => $(id).onchange = () => { recIdx = -1; renderRecords(); });
+  $("recTable").onclick = e => { const tr = e.target.closest("tr[data-k]"); if (tr) openRecord(+tr.dataset.k); };
+  $("recRunReports").onclick = e => { const a = e.target.closest("a[data-rec-file]"); if (!a || e.ctrlKey || e.metaKey) return; e.preventDefault(); recIdx = -1; $("recViewer").hidden = false; $("recFrame").src = a.href; $("recOpen").href = a.href; $("recTitle").textContent = a.textContent; $("recPrev").disabled = $("recNext").disabled = true; };
+  $("recPrev").onclick = () => openRecord(recIdx - 1);
+  $("recNext").onclick = () => openRecord(recIdx + 1);
+  $("recClose").onclick = () => { $("recViewer").hidden = true; $("recFrame").src = "about:blank"; };
+  $("btnRecLoad").onclick = loadRecords;
+}
+
+const MODEL_LABEL = {shared: "공통", tiger1: "티거", sherman75: "셔먼", t34_76: "T-34"};
+const MODEL_COLOR = {shared: "#3b82f6", tiger1: "#94a3b8", sherman75: "#22c55e", t34_76: "#ef4444"};
+function heat(rate, thr) {
+  if (rate == null) return "";
+  const r = Math.min(1, rate / (thr || 1));
+  return `background:hsl(${Math.round(r * 125)} ${rate >= thr ? 65 : 55}% ${rate >= thr ? 36 : 46}%);color:#fff`;
+}
+function renderArcadeMap() {
+  const v = S.v7;
+  $("v7Panel").hidden = !v;
+  if (!v) return;
+  const headings = v.stages.map(s => `<th data-stage="${esc(s.id)}">${esc(s.label)}</th>`);
+  const rows = v.tanks.map(t => {
+    const model = v.models[t] || {};
+    const cells = v.stages.map(s => {
+      const recent = model.stage_stats?.[s.id]?.recent || [];
+      const rate = recent.length ? recent.filter(Boolean).length / recent.length : null;
+      const here = model.stage === s.id ? "현재 · " : "";
+      return `<td>${here}${recent.length ? `${pct(rate)} (${recent.length}판)` : "—"}</td>`;
+    });
+    return `<tr><th>${esc(TANK_LABEL[t] || t)}</th>${cells.join("")}</tr>`;
+  });
+  $("v7Stages").innerHTML = `<tr><th>캐릭터</th>${headings.join("")}</tr>${rows.join("")}`;
+  const labels = {side_seen: "측면 색상 발견", side_checkpoint: "측면 게이트", shield_block: "실드 방어", shield_reflect: "실드 반사"};
+  const parts = Object.entries(labels).map(([k, label]) => `${label} ${fmt(v.reward_means[k] || 0, 2)}`);
+  $("v7Reward").textContent = v.reward_episodes ? `${TANK_LABEL[S.status.tank]} · 현재 단계 최근 ${v.reward_episodes}판 평균 보상 · ${parts.join(" / ")}` : "";
+}
+
+function renderCurriculumMap() {
+  const v = S.v6 || S.v4; $("v4Panel").hidden = !v; if (!v) return;
+  const isV6 = Boolean(S.v6);
+  $("curriculumMapTitle").textContent = `커리큘럼 ${isV6 ? "V6" : "V4"} 지도`;
+  $("curriculumMapHint").textContent = isV6
+    ? "맵 × 전차의 최근 최대 60판 승률. 승급은 맵마다 승률·결판율과 단계별 이동 거리 기준을 함께 확인합니다."
+    : "변형 × 전차의 최근 40판 성공률. 변형 × 전차가 모두 기준을 통과하면 승급합니다.";
+  const tanks = v.tanks, models = v.models || {};
+  const groups = [["기동", "common", "1부 기동 · 공통"], ["사격", "common", "2부 사격 · 공통"], ["전술", "common", "3부 전술 · 공통"], ["전술", "tank", "3부 전술 · 전차별"]];
+  const shared = models.shared;
+  $("v4Sub").textContent = shared ? (shared.common_complete ? "공통 단계 완료 · 전차별 분기" : `공통 모델 학습 중 · ${STAGE_LABEL[shared.stage] || shared.stage} · 단계 안 ${fmt(shared.episodes_in_stage)}판 · 보조 보상 ×${shared.shaping_scale ?? "-"}`) : "";
+  const cards = isV6 ? v.stages.map(s => [s.label, [s]])
+    : groups.map(([part, scope, title]) => [title, v.stages.filter(s => s.part === part && s.scope === scope)]);
+  $("v4Map").innerHTML = cards.map(([title, sts]) => {
+    return `<div class="v4part">${isV6 ? "" : `<div class="pt"><i style="background:${sts[0]?.color}"></i>${title}</div>`}` + sts.map(s => {
+      const here = Object.entries(models).filter(([, m]) => m.stage === s.id);
+      const badges = here.map(([m]) => `<span style="background:${MODEL_COLOR[m]}">${MODEL_LABEL[m] || m}</span>`).join("");
+      const cells = s.variants.map(vr => `<div class="lbl" style="color:${s.variant_colors[vr]}" data-stage="${s.id}" data-variant="${esc(vr)}">${esc(vr)}</div>` + tanks.map(t => {
+        const r = v.recent[`${s.id}:${vr}@${t}`]; const rate = r ? r[0] / r[1] : null;
+        return `<div style="${heat(rate, s.threshold)}" title="${esc(s.label)} · ${esc(vr)} · ${TANK_LABEL[t]}: ${r ? `${r[0]}/${r[1]}판` : "기록 없음"}">${rate == null ? "·" : Math.round(rate * 100)}</div>`;
+      }).join("")).join("");
+      const locked = s.scope === "tank" && shared && !shared.common_complete && !here.length;
+      const threshold = s.threshold == null ? "최종 단계" : `기준 ${pct(s.threshold)}`;
+      return `<div class="v4stage ${here.length ? "cur" : ""}" style="border-left-color:${s.color}"><div class="sh"><span data-stage="${s.id}">${esc(s.label)}${locked ? ' <span class="muted">(공통 완료 후)</span>' : ""}</span><span class="badges">${threshold}${badges}</span></div>` +
+        `<div class="v4cells" style="grid-template-columns: 90px repeat(${tanks.length}, 1fr)"><div class="lbl"></div>${tanks.map(t => `<div class="lbl" style="text-align:center">${MODEL_LABEL[t]}</div>`).join("")}${cells}</div></div>`;
+    }).join("") + "</div>";
+  }).join("");
+  // 품질 표
+  const tsel = $("v4Tank"); if (tsel.options.length === 1) tanks.forEach(t => tsel.add(new Option(TANK_LABEL[t], t)));
+  const tf = tsel.value, metric = $("v4Metric").value, bucket = v.bucket;
+  const cols = v.stages.flatMap(s => s.variants.map(vr => ({s, vr, key: `${s.id}:${vr}`})));
+  const sf = x => x >= 1e6 ? (x / 1e6).toFixed(2) + "M" : (x / 1e3).toFixed(0) + "k";
+  const events = S.curriculum_log || [];
+  let html = `<tr><th class="rh">모델 · 스텝</th>${v.stages.map(s => `<th colspan="${s.variants.length}" style="border-bottom:3px solid ${s.color}" data-stage="${s.id}">${esc(STAGE_LABEL[s.id] || s.id).replace("v4 ", "")}</th>`).join("")}</tr>` +
+    `<tr><th class="rh"></th>${cols.map(c => `<th style="color:${c.s.variant_colors[c.vr]}" data-stage="${c.s.id}" data-variant="${esc(c.vr)}">${esc(c.vr).slice(0, 7)}</th>`).join("")}</tr>`;
+  const order = ["shared", ...tanks].filter(m => v.grid[m]);
+  for (const m of order) {
+    const buckets = Object.keys(v.grid[m]).map(Number).sort((a, b) => a - b);
+    for (const b of buckets) {
+      const lo = b * bucket, hi = lo + bucket;
+      const ev = events.filter(p => p.global_step >= lo && p.global_step < hi && (p.tank === m || (m === "shared" && p.tank === "shared")));
+      const br = ev.some(p => p.reason === "branch" || p.to === "branch_tanks");
+      const mark = ev.map(p => p.reason === "branch" ? "⑂" : p.to === "branch_tanks" ? "⑂공통완료" : "▶" + (STAGE_LABEL[p.to] || p.to).replace("v4 ", "")).join(" ");
+      const row = v.grid[m][b];
+      html += `<tr class="${br ? "br" : ev.length ? "chg" : ""}"><th class="rh"><span style="color:${MODEL_COLOR[m]}">${MODEL_LABEL[m] || m}</span> ${sf(lo)}–${sf(hi)} <span class="muted">${esc(mark)}</span></th>` + cols.map(c => {
+        let n = 0, k = 0, r = 0;
+        for (const t of tanks) { if (tf && t !== tf) continue; const x = row[`${c.key}@${t}`]; if (x) { n += x[0]; k += x[1]; r += x[2]; } }
+        if (!n) return "<td></td>";
+        const rate = k / n, txt = metric === "succ" ? Math.round(rate * 100) : metric === "ret" ? (r / n).toFixed(1) : n;
+        return `<td style="${heat(rate, c.s.threshold)}" title="${MODEL_LABEL[m]} ${sf(lo)}–${sf(hi)} · ${esc(c.s.label)} · ${esc(c.vr)}${tf ? " · " + TANK_LABEL[tf] : ""}: ${k}/${n}판 성공 · 평균 보상 ${(r / n).toFixed(2)}">${txt}</td>`;
+      }).join("") + "</tr>";
+    }
+  }
+  $("v4Quality").innerHTML = html;
+}
+function renderV6Progress(tank, cs) {
+  const saved = S.tanks?.[tank];
+  const stage = (INFO.stages || []).find(s => s.id === cs.stage);
+  const rule = stage?.promote;
+  const metrics = saved?.curriculum?.stage === cs.stage ? saved.curriculum.metrics?.[cs.stage] : null;
+  if (!metrics) return `<p class="hint">현재 단계의 체크포인트가 저장되면 맵별 승급 기준을 표시합니다.</p>`;
+  const windowSize = rule?.window || 60;
+  const rowHtml = Object.entries(metrics).map(([key, matches]) => {
+    const rows = matches.slice(-windowSize);
+    const n = rows.length;
+    const mean = field => n ? rows.reduce((sum, row) => sum + (row[field] || 0), 0) / n : null;
+    const path = rows.map(row => row.path_m).sort((a, b) => a - b)[Math.floor(n / 2)];
+    const complete = n >= Math.min(windowSize, rule?.min_episodes ?? windowSize);
+    const cell = (value, target, format) => {
+      const color = value == null || target == null || !rule || !complete ? "" : value >= target ? "ok" : "bad";
+      return `<td class="${color}">${value == null ? "—" : format(value)}${target == null ? "" : ` / ${format(target)}`}</td>`;
+    };
+    return `<tr><td>${esc(key)}</td><td>${n}/${windowSize}</td>${cell(mean("win"), rule?.win, pct)}${cell(mean("resolved"), rule?.resolved, pct)}${cell(path, rule?.path_m > 0 ? rule.path_m : null, m => `${fmt(m, 1)}m`)}${cell(mean("hit"), null, pct)}${cell(mean("survived"), null, pct)}${cell(mean("enemy_lost"), null, pct)}${cell(mean("own_lost"), null, pct)}</tr>`;
+  }).join("");
+  return `<p class="hint">${fmt(saved.saved_steps)}스텝 저장본 · ${rule ? "현재 값 / 승급 기준" : "최근 경기"}</p><div class="tableWrap"><table><thead><tr><th>맵 × 전차</th><th>최근 판수</th><th>승률</th><th>결판율</th><th>이동 거리 중앙값</th><th>명중한 경기</th><th>생존</th><th>적 전력 손실</th><th>내 팀 전력 손실</th></tr></thead><tbody>${rowHtml}</tbody></table></div>`;
+}
+
+function renderTanks() {
+  if (Object.keys(S.individuals || {}).length) {
+    $("tankTable").innerHTML = '<tr><th>독립 개체</th><th>차종</th><th>누적 스텝</th><th>개체별 추가 학습</th><th>추가 학습 epoch</th></tr>' + Object.entries(S.individuals).map(([name, d]) => {
+      const live = S.status?.individuals?.[name] || d;
+      return `<tr><td style="color:${S.individual_colors[name]}">${esc(name)}</td><td>${TANK_LABEL[d.tank] || d.tank}</td><td>${fmt(live.steps ?? d.inherited_timesteps + d.independent_steps)}</td><td>${fmt(live.independent_steps)}</td><td>${fmt(d.independent_updates)}</td></tr>`;
+    }).join("");
+    return;
+  }
+  const rows = Object.entries(S.tanks || {});
+  const VERDICT = {ok: ["정상", "ok"], warning: ["주의", ""], collapse: ["망가짐 감지", "bad"]};
+  const healthCell = h => {
+    if (!h || !h.verdict) return `<span class="muted">점검 전</span>`;
+    const [label, cls] = VERDICT[h.verdict] || [h.verdict, ""];
+    const tip = `실제 행동 잡음 평균 ${h.std_mean?.toFixed?.(2) ?? "-"}(최대 ${h.std_max?.toFixed?.(2) ?? "-"}) · 행동 평균 포화 ${pct(h.saturated)} · KL ${h.approx_kl?.toFixed?.(3) ?? "-"} · 가치 설명분산 ${h.explained_variance?.toFixed?.(2) ?? "-"} · 성공률 ${pct(h.success)} (단계 최고 ${pct(h.best_success)})` + ((h.reasons || []).length ? ` · 원인 ${h.reasons.join(", ")}` : (h.warning || []).length ? ` · 주의 ${h.warning.join(", ")}` : "");
+    return `<span class="${cls}" data-tip="${esc(tip)}">${label}</span>`;
+  };
+  const goodCell = g => {
+    if (!g || !g.count) return `<span class="muted">없음</span>`;
+    const best = Object.entries(g.best || {}).map(([k, v]) => `${(STAGE_LABEL[k] || k).replace("v4 ", "")} ${pct(v.success)} @ ${fmt(v.step)}`).join(" / ");
+    const rb = Object.values(g.rollbacks || {}).reduce((a, b) => a + b, 0);
+    return `<span data-tip="${esc("단계별 최고 모델(good 폴더 보관): " + (best || "-"))}">${g.count}개 · 최근 ${fmt(g.last?.step)}${rb ? ` · <b class="bad">복구 ${rb}회</b>` : ""}</span>`;
+  };
+  $("tankTable").innerHTML = `<tr><th>모델</th><th>단계</th><th class="num">누적 저장 스텝</th><th class="num">단계 안 판수</th><th class="num">최근 성공률</th><th>건강 상태</th><th>정상 체크포인트</th><th class="num">스냅숏</th><th>정책 최종 저장</th></tr>` +
+    (rows.length ? rows.map(([t, d]) => { const c = d.curriculum || {}, rs = (c.recent_success || {})[c.stage];
+      return `<tr><td>${t === "shared" ? "공통 모델" : TANK_LABEL[t]}</td><td>${c.stage ? `${(STAGE_LABEL[c.stage] || c.stage).replace("v4 ", "")}` : "-"}</td><td class="num">${fmt(d.saved_steps)}</td><td class="num">${fmt(c.episodes_in_stage)}</td><td class="num">${pct(rs)}</td><td>${healthCell(d.health)}</td><td>${goodCell(d.good)}</td><td class="num">${d.snapshots}</td><td>${d.latest_mtime ? ago(d.latest_mtime) : "-"}</td></tr>`; }).join("")
+      : `<tr><td colspan="9" class="muted">아직 저장된 정책 없음</td></tr>`);
+}
+function renderPromos() {
+  const log = (S.curriculum_log || []).slice().reverse();
+  const reason = {threshold: "기준 달성", max_episodes: "최대 판수 도달", manual: "수동 변경", branch: "공통 모델에서 분기",
+    rollback: "자동 복구(마지막 정상 모델)", rollback_limit: "복구 한도 초과 → 일시정지", collapse_no_backup: "망가짐 감지(백업 없음)", assessment_upgrade: "평가 기준 갱신"};
+  $("promoTable").innerHTML = `<tr><th>시각</th><th>전차</th><th>변경</th><th class="num">판수</th><th class="num">성공률</th><th>사유</th><th class="num">스텝</th></tr>` +
+    (log.length ? log.map(p => `<tr><td>${p.wall_time ? new Date(p.wall_time * 1000).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "-"}</td><td>${MODEL_LABEL[p.tank] ? (p.tank === "shared" ? "공통 모델" : TANK_LABEL[p.tank]) : p.tank}</td><td title="${esc(Object.entries(p.variant_rates || {}).map(([k, x]) => k + " " + pct(x)).join(", "))}">${STAGE_LABEL[p.from] || p.from} → ${p.to === "branch_tanks" ? "전차별 분기" : STAGE_LABEL[p.to] || p.to}</td><td class="num">${fmt(p.episodes)}</td><td class="num">${pct(p.success_rate)}</td><td>${reason[p.reason] || p.reason}</td><td class="num">${fmt(p.global_step)}</td></tr>`).join("")
+      : `<tr><td colspan="7" class="muted">아직 없음</td></tr>`);
+}
+function renderEpisodes() {
+  const only = $("onlyRec").checked, rows = (S.recent || []).filter(r => !only || r.replay_dir).slice(0, 40);
+  const reasonL = {arrived: "도착", target_hit: "표적 명중", out_of_ammo: "탄약 소진", elimination: "한쪽 전멸", time_limit: "시간 초과"};
+  $("epTable").innerHTML = `<tr><th class="num">#</th><th>끝난 시각</th><th>전차</th><th>단계</th><th>결과</th><th class="num">보상</th><th class="num">길이(초)</th><th class="num">거리(m)</th><th class="num">발사/명중/관통/격파</th><th>보기</th></tr>` +
+    (rows.length ? rows.map(r => {
+      const rel = (p) => p ? p.replace(/\\/g, "/").split("/" + RUN + "/").pop() : "";
+      const rep = r.replay_dir ? `<button data-a="view" data-p="${esc(r.replay_dir)}">🎬 리플레이</button> <a href="/files/${encodeURIComponent(RUN)}/${rel(r.replay_dir).split("/").map(encodeURIComponent).join("/")}/report.html" target="_blank">보고서</a> ` : "";
+      const rp = r.episode_file ? `<button data-a="repro" data-p="${esc(r.episode_file)}">재현 후 보기</button>` : "";
+      return `<tr><td class="num">${r.i}</td><td>${new Date(r.wall_time * 1000).toLocaleTimeString("ko-KR")}</td><td>${TANK_LABEL[r.tank] || r.tank}</td><td>${esc(objectiveInfo(r.objective).name)} <span style="color:${objectiveInfo(r.objective).color}">●</span></td><td class="${r.success ? "ok" : "bad"}">${r.success ? "성공" : "실패"} <span class="muted">${esc(reasonL[r.reason] || r.reason)}</span></td><td class="num">${fmt(r.return, 2)}</td><td class="num">${fmt(r.duration_s, 1)}</td><td class="num">${fmt(r.spawn_distance_m)}</td><td class="num">${r.shots}/${r.hits}/${r.pens}/${r.kills}</td><td>${rep}${rp}</td></tr>`;
+    }).join("") : `<tr><td colspan="10" class="muted">아직 끝난 에피소드 없음</td></tr>`);
+}
+function renderJobs() {
+  const jobs = (S.jobs || []).slice().reverse();
+  $("jobs").innerHTML = jobs.length ? jobs.map(j => `<div>${j.state === "running" ? "⏳" : j.state === "done" ? "✓" : "⚠"} ${esc(j.title)} <span class="muted">${esc(j.result)}</span></div>`).join("") : "없음";
+  const done = jobs.find(j => j.title.endsWith("학습 보고서") && j.state === "done");
+  $("reportLink").innerHTML = done ? `<a href="/files/${encodeURIComponent(RUN)}/training_report.html" target="_blank">보고서 열기</a> · <a href="#" data-pdf="${esc(RUN)}/training_report.html">PDF로 저장</a>` : "";
+}
+
+// ------------------------------------------------------------------ 폴링
+async function poll() {
+  if (busy || !RUN) return;
+  busy = true;
+  try {
+    const sb3since = Object.fromEntries(Object.entries(SB3).map(([k, v]) => [k, v.length]));
+    const j = await api(`/api/state?run=${encodeURIComponent(RUN)}&ep_since=${EPS.length}&sb3_since=${encodeURIComponent(JSON.stringify(sb3since))}`);
+    if (j.run !== RUN) return;
+    if (j.ep_since !== EPS.length) EPS = EPS.slice(0, j.ep_since);
+    EPCOL = Object.fromEntries(j.ep_cols.map((c, i) => [c, i]));
+    EPS.push(...j.episodes);
+    SB3KEYS = j.sb3_keys;
+    for (const [t, d] of Object.entries(j.sb3)) { const a = (SB3[t] || []).slice(0, d.since); a.push(...d.rows); SB3[t] = a; }
+    S = j;
+    if (!$("tankSel")._set && S.status?.tank) { $("tankSel").value = S.status.tank; $("tankSel")._set = true; }
+    render();
+  } catch (e) { $("badgeText").textContent = "대시보드 서버 연결 끊김"; }
+  finally { busy = false; }
+}
+async function loadRuns(select) {
+  const j = await api("/api/runs");
+  const sel = $("runSel"), cur = select || RUN;
+  sel.innerHTML = j.runs.length ? j.runs.map(r => `<option value="${esc(r.run)}">${r.alive ? "● " : ""}${esc(r.run)}${r.prepared ? " · 준비 완료 (0스텝)" : ""}${r.tank ? " · " + (TANK_LABEL[r.tank] || r.tank) : ""}${r.stage ? " · " + STAGE_LABEL[r.stage] : ""}</option>`).join("") : `<option value="">(실행 없음 — 새 학습을 시작하세요)</option>`;
+  $("runList").innerHTML = j.runs.map(r => `<option value="${esc(r.run)}" data-prepared="${Boolean(r.prepared)}">`).join("");
+  const pick = j.runs.find(r => r.run === cur) ? cur : (j.runs.find(r => r.alive) || j.runs[0] || {}).run || "";
+  sel.value = pick;
+  if (pick !== RUN) switchRun(pick);
+  return j.runs;
+}
+function switchRun(run) {
+  RUN = run; EPS = []; SB3 = {}; S = null; $("tankSel")._set = false;
+  renderRecords();
+  ["nEnvs", "recEvery", "reviewProb", "trainDevice"].forEach(id => $(id)._dirty = false);
+  if (!run) { $("kpis").innerHTML = `<div class="kpi" style="grid-column:1/-1"><div class="empty">아직 학습 실행이 없습니다. 오른쪽 위 "새 학습 / 이어서"로 시작하세요.</div></div>`; return; }
+  poll();
+}
+
+// ------------------------------------------------------------------ 동작
+async function ctl(msg, ok) { try { await api("/api/control", {run: RUN, ...msg}); toast(ok); setTimeout(poll, 700); } catch (e) { toast("실패: " + e.message, 5000); } }
+function wire() {
+  $("runSel").onchange = e => switchRun(e.target.value);
+  $("btnPause").onclick = () => ctl({cmd: "pause"}, "일시정지 요청");
+  $("btnResume").onclick = () => ctl({cmd: "resume"}, "재개");
+  $("btnStop").onclick = () => { if (confirm("정책을 저장하고 학습을 멈출까요? (나중에 같은 실행 이름으로 이어서 할 수 있습니다)")) ctl({cmd: "stop"}, "저장 후 중지 요청 — 현재 결정까지 마치고 저장합니다"); };
+  $("btnCkpt").onclick = () => ctl({cmd: "checkpoint"}, "체크포인트 저장 요청");
+  $("speedCap").onchange = e => S?.alive ? ctl({cmd: "set", speed_cap: +e.target.value}, "배속 제한 변경") : toast("학습이 돌고 있을 때 바뀝니다");
+  ["nEnvs", "recEvery", "reviewProb", "trainDevice"].forEach(id => $(id).oninput = () => $(id)._dirty = true);
+  $("btnRec").onclick = () => { $("recEvery")._dirty = false; ctl({cmd: "set", record_every: +$("recEvery").value}, "리플레이 기록 간격 변경"); };
+  $("btnReview").onclick = () => { $("reviewProb")._dirty = false; ctl({cmd: "set", review_prob: +$("reviewProb").value}, "복습 확률 변경"); };
+  $("btnStage").onclick = () => { const s = $("stageSel").value; if (confirm(`커리큘럼 단계를 "${STAGE_LABEL[s]}"(으)로 바꿀까요? 승급 기록에 '수동 변경'으로 남습니다.`)) ctl({cmd: "set_stage", stage: s}, "단계 변경 요청"); };
+  $("btnEnvs").onclick = async () => {
+    const n = +$("nEnvs").value; if (!(n >= 1)) return;
+    const msg = S?.alive ? `환경 수를 ${n}개로 바꿉니다. 정책을 저장하고 학습을 멈춘 뒤 같은 설정으로 이어서 다시 시작합니다(수십 초).` : `저장된 정책에서 환경 ${n}개로 이어서 학습을 시작할까요?`;
+    if (!confirm(msg)) return;
+    try { await api("/api/restart", {run: RUN, n_envs: n}); $("nEnvs")._dirty = false; toast("다시 시작 중… 작업 칸에서 진행을 볼 수 있습니다", 4000); } catch (e) { toast("실패: " + e.message, 5000); }
+  };
+  $("btnDevice").onclick = async () => {
+    const device = $("trainDevice").value;
+    if (!confirm(`학습 장치를 ${device}(으)로 바꾸고 저장된 정책에서 이어서 시작할까요? 실행 중이면 먼저 저장하고 중지합니다.`)) return;
+    try { await api("/api/restart", {run: RUN, device}); $("trainDevice")._dirty = false; toast("학습 장치 변경 후 다시 시작 중…", 4000); }
+    catch (e) { toast("실패: " + e.message, 6000); }
+  };
+  ["tankSel", "xSel", "winSel", "grpSel", "varFilter"].forEach(id => $(id).onchange = drawCharts);
+  $("stgFilter").onchange = () => { fillVariants(); drawCharts(); };
+  $("btnChartsPdf").onclick = chartsPdf;
+  $("recPdf").onclick = async () => {
+    const href = $("recOpen").getAttribute("href") || ""; if (!href.startsWith("/files/")) return;
+    let frag = ""; try { frag = $("recFrame").contentWindow.location.hash.replace(/^#/, ""); } catch (e) {}
+    await savePdf("/api/pdf", {path: decodeURIComponent(href.slice(7).split("#")[0]), fragment: frag}, $("recPdf"));
+  };
+  ["v4Tank", "v4Metric"].forEach(id => $(id).onchange = renderCurriculumMap);
+  $("onlyRec").onchange = renderEpisodes;
+  $("log").addEventListener("scroll", e => { const el = e.target; el._user = el.scrollTop + el.clientHeight < el.scrollHeight - 20; });
+  $("epTable").onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    try {
+      if (b.dataset.a === "view") { await api("/api/open_replay", {replay_dir: b.dataset.p}); toast("게임 리플레이 뷰어를 엽니다(1~6 시점, 스페이스 = 재생/정지)", 4000); }
+      else { await api("/api/reproduce", {run: RUN, episode_file: b.dataset.p, view: true}); toast("재현 중… 끝나면 리플레이 뷰어가 열립니다", 4000); }
+    } catch (err) { toast("실패: " + err.message, 6000); }
+  };
+  $("btnIndependent").onclick = async () => {
+    try {
+      const r = await api("/api/train_individuals", {run: RUN, timesteps: +$("independentSteps").value});
+      toast("7개체 독립 학습 시작: " + r.run, 4000);
+      setTimeout(() => loadRuns(r.run), 1500);
+    } catch (e) { toast("독립 학습 시작 실패: " + e.message, 5000); }
+  };
+  $("btnEvaluate").onclick = async () => {
+    try {
+      $("btnEvaluate").disabled = true;
+      const r = await api("/api/evaluate", {run: RUN, episodes: +$("evalEpisodes").value, modes: $("evalModes").value});
+      toast("최종 시험 시작: " + r.run, 4000);
+      setTimeout(() => loadRuns(r.run), 1500);
+    } catch (e) { toast("시험 시작 실패: " + e.message, 5000); }
+    finally { $("btnEvaluate").disabled = false; }
+  };
+  $("reportLink").onclick = e => { const a = e.target.closest("a[data-pdf]"); if (!a) return; e.preventDefault(); savePdf("/api/pdf", {path: a.dataset.pdf}, null); };
+  $("btnReport").onclick = async () => { try { await api("/api/report", {run: RUN}); toast("보고서 만드는 중…"); } catch (e) { toast("실패: " + e.message, 5000); } };
+  $("btnNew").onclick = openStart;
+  $("arcadePlay").hidden = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const TANK_KO = {sherman75: "셔먼", t34_76: "T-34", tiger1: "티거"};
+  const demoForm = $("demoForm");
+  const demoPrefs = (() => { try { return JSON.parse(localStorage.getItem("combatDemo") || "{}"); } catch { return {}; } })();
+  $("arcadePlay").onclick = async () => {
+    $("arcadePlay").disabled = true;
+    try {
+      const info = await api("/api/combat_demo_info", {});
+      if (!demoForm.stage.options.length) {
+        demoForm.stage.innerHTML = info.stages.map(s => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("");
+        demoForm.map.innerHTML += info.maps.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join("");
+      }
+      $("demoRuns").innerHTML = info.v6_runs.map(r => `<option value="${esc(r)}">`).join("");
+      demoForm.tank.value = demoPrefs.tank || "sherman75";
+      demoForm.stage.value = demoPrefs.stage || "v6_1v2";
+      demoForm.map.value = demoPrefs.map || "";
+      demoForm.time_limit.value = demoPrefs.time_limit || "";
+      // 기본 상대 = 지금 보고 있는 V6 실행(없으면 최근 V6 실행)
+      demoForm.run.value = demoPrefs.run ?? (info.v6_runs.includes(RUN) ? RUN : (info.v6_runs[0] || ""));
+      $("demoCounts").textContent = Object.entries(info.counts).map(([t, n]) => `${TANK_KO[t]} ${n}판`).join(" · ");
+      $("demoCounts").title = info.folder;
+      $("demoGo").disabled = info.running;
+      $("demoGo").textContent = info.running ? "게임 창 실행 중" : "게임 시작";
+      $("demoDlg").showModal();
+    } catch (error) { toast(error.message, 6500); }
+    finally { $("arcadePlay").disabled = false; }
+  };
+  $("demoV7").onclick = async () => {
+    try {
+      const result = await api("/api/arcade_play", {});
+      if (result.url && !result.running) { location.assign("http://127.0.0.1:8780/"); return; }
+      toast("Godot 게임 창에서 차종과 경기 인원을 선택하세요.");
+    } catch (error) { toast(error.message, 6500); }
+  };
+  $("demoDlg").addEventListener("close", async () => {
+    if ($("demoDlg").returnValue !== "go") return;
+    const body = {tank: demoForm.tank.value, stage: demoForm.stage.value, run: demoForm.run.value.trim(),
+                  map: demoForm.map.value, time_limit: demoForm.time_limit.value};
+    Object.assign(demoPrefs, body);
+    try { localStorage.setItem("combatDemo", JSON.stringify(body)); } catch {}
+    try {
+      const r = await api("/api/combat_demo", body);
+      toast(r.already ? "시범 게임 창이 이미 열려 있습니다." : `게임 창을 여는 중 · ${TANK_KO[body.tank]} · 조작을 시작하면 기록됩니다`, 6000);
+    } catch (error) { toast("시범 플레이 시작 실패: " + error.message, 8000); }
+  });
+  const f = $("startForm");
+  f.mode.onchange = () => {
+    // 학습 방식마다 맞는 게임 실행 파일: 직접 고친 경로가 아니면(기본값 중 하나면) 방식에 맞게 바꾼다
+    const arcade = f.mode.value === "v7";
+    if (arcade && f.dataset.lastMode && f.dataset.lastMode !== "v7") arcadeDefaults(f);
+    f.dataset.lastMode = f.mode.value;
+    const v6 = v6BuildPath(INFO.v6_godot);
+    const exeFor = {v6, final: INFO.final_godot, battle: INFO.battle_godot};
+    const defaults = [v6, INFO.v6_godot, INFO.final_godot, INFO.battle_godot, INFO.settings?.godot].filter(Boolean);
+    if (!f.godot.value || defaults.includes(f.godot.value)) f.godot.value = exeFor[f.mode.value] || INFO.settings?.godot || f.godot.value;
+    if (f.mode.value === "v6" && v6BuildPath(f.godot.value) === v6) f.godot.value = v6;
+    if (f.mode.value === "final" && S?.run_json?.args?.curriculum !== "final" && f.run.value === RUN && RUN) {
+      // 보고 있던 V5 실행을 시작 모델로 쓰고, 최종 학습은 새 실행 폴더에 만든다(원본 보존)
+      f.branch_from.value = f.branch_from.value || RUN; f.run.value = "FINAL-1"; f.resume.checked = false;
+    }
+    if (f.mode.value === "v6" && S?.run_json?.args?.curriculum !== "v6" && f.run.value === RUN && RUN) {
+      f.branch_from.value = f.branch_from.value || "V5run 1"; f.run.value = "V6-1"; f.resume.checked = false;
+      // 보고 있던 다른 실행의 설정(예: 환경 120개)을 물려받지 않고 V6 권장값으로
+      f.rotate_steps.value = 2000000; f.cycles.value = 10; f.n_envs.value = Math.max(1, Math.min(10, (INFO.cpu_count || 4) - 2));
+    }
+    const autoEnv = f.mode.value === "v6" && f.auto_envs.checked;
+    f.n_envs.disabled = autoEnv;
+    $("autoEnvHint").textContent = autoEnv ? `(${(INFO.stages || []).filter(s => s.v6).map(s => (STAGE_LABEL[s.id] || s.id).split(" · ")[0] + " " + s.auto_envs + "개").join(", ")})` : "";
+    if (["v6", "final"].includes(f.mode.value) && !f.resume.checked && !f.branch_from.value.trim()) f.branch_from.value = INFO.recommended?.final_source || "V5run 1";
+    document.querySelectorAll("[data-m]").forEach(el => el.style.display = el.dataset.m.split(" ").includes(f.mode.value) ? "" : "none");
+    document.querySelectorAll("[data-m-label]").forEach(el => el.style.display = el.dataset.mLabel.split(" ").includes(f.mode.value) ? "" : "none");
+    const v4 = ["shared", "battle"].includes(f.mode.value) || (f.mode.value === "single" && f.curriculum.value !== "v1");
+    for (const name of ["godot", "project", "device", "speed_cap", "record_every", "extra", "n_steps", "batch_size", "n_epochs", "start_stage"]) {
+      f[name].closest(".ctl").hidden = arcade;
+    }
+    f.terrain_course.closest(".ctl").hidden = v4 || arcade;
+    if (arcade) {
+      f.arcade_seed.closest(".ctl").style.display = f.resume.checked ? "none" : "";
+      f.behavior_clone.closest(".ctl").style.display = f.arcade_tank.value === "tiger1" ? "none" : "";
+      f.demos_dir.closest(".ctl").style.display = f.arcade_tank.value === "tiger1" || !f.behavior_clone.checked ? "none" : "";
+      f.timesteps.closest(".ctl").style.display = f.arcade_tank.value ? "" : "none";
+      for (const name of ["cycles", "rotate_steps"]) f[name].closest(".ctl").style.display = f.arcade_tank.value ? "none" : "";
+    }
+    const curriculum = {v7: "v7", v6: "v6", final: "final", battle: "battle", shared: "v4", rotate: "v1"}[f.mode.value] || f.curriculum.value;
+    const selected = f.start_stage.value;
+    const group = stageGroup(curriculum);
+    const tag = {v7: "V7", v6: "V6", final: "V5-최종", battle: "V5", v4: "V4", v1: "V1"}[curriculum];
+    f.start_stage.innerHTML = `<option value="">${tag} 처음부터 (이어서 학습이면 저장된 단계)</option>` + group
+      .map((s, k) => `<option value="${s.id}">${tag}-${k + 1} (${esc((STAGE_LABEL[s.id] || s.label || s.id).replace(/^V6-\d+ · /, "").replace("v4 ", ""))})</option>`).join("");
+    f.start_stage.disabled = group.length <= 1;
+    if ([...f.start_stage.options].some(o => o.value === selected)) f.start_stage.value = selected;
+  };
+  f.behavior_clone.onchange = f.mode.onchange;
+  f.arcade_tank.onchange = f.mode.onchange;
+  f.curriculum.onchange = f.mode.onchange;
+  f.auto_envs.onchange = f.mode.onchange;
+  f.run.oninput = () => { f.resume.checked = [...$("runList").options].some(o => o.value === f.run.value); f.init_model.disabled = f.resume.checked; if (f.mode.value === "v7") f.mode.onchange(); };
+  f.resume.onchange = () => { f.init_model.disabled = f.resume.checked; if (f.mode.value === "v7") f.mode.onchange(); };
+  $("btnGo").onclick = async (e) => {
+    e.preventDefault();
+    if (f.mode.value === "v7") {
+      const arcade = {curriculum: "v7", run: f.run.value.trim(), resume: f.resume.checked, python: f.python.value,
+        n_envs: +f.n_envs.value, seed: +f.arcade_seed.value, save_every: +f.save_every.value,
+        demos_dir: f.demos_dir.value.trim(), behavior_clone: f.arcade_tank.value !== "tiger1" && f.behavior_clone.checked};
+      if (f.arcade_tank.value) Object.assign(arcade, {tank: f.arcade_tank.value, timesteps: +f.timesteps.value});
+      else Object.assign(arcade, {rotate: INFO.tanks.join(","), rotate_steps: +f.rotate_steps.value, cycles: +f.cycles.value});
+      try {
+        const r = await api("/api/start", arcade); $("dlg").close(); toast("Godot 학습 시작 · " + r.run);
+        setTimeout(() => loadRuns(r.run), 1500);
+      } catch (err) { toast("시작 실패: " + err.message, 6000); }
+      return;
+    }
+    const a = {godot: f.godot.value, project: f.project.value, python: f.python.value, run: f.run.value.trim(), n_envs: +f.n_envs.value, start_stage: f.start_stage.value,
+      speed_cap: +f.speed_cap.value, record_every: +f.record_every.value, save_every: +f.save_every.value, resume: f.resume.checked, extra: f.extra.value,
+      device: f.device.value, terrain_course: f.terrain_course.value, n_steps: f.n_steps.value ? +f.n_steps.value : null,
+      batch_size: f.batch_size.value ? +f.batch_size.value : null, n_epochs: f.n_epochs.value ? +f.n_epochs.value : null};
+    if (f.mode.value === "rotate") Object.assign(a, {rotate: f.rotate.value, rotate_steps: +f.rotate_steps.value, cycles: +f.cycles.value});
+    else if (["final", "v6"].includes(f.mode.value)) Object.assign(a, {rotate: "tiger1,sherman75,t34_76", curriculum: f.mode.value, rotate_steps: +f.rotate_steps.value, auto_envs: f.mode.value === "v6" && f.auto_envs.checked,
+      cycles: +f.cycles.value, branch_from: f.branch_from.value.trim()});
+    else if (["shared", "battle"].includes(f.mode.value)) Object.assign(a, {tank: "shared", curriculum: f.mode.value === "battle" ? "battle" : "v4", auto_branch: true, timesteps: +f.timesteps.value,
+      rotate_steps: +f.rotate_steps.value, cycles: +f.cycles.value, init_model: f.resume.checked ? "" : f.init_model.value.trim()});
+    else Object.assign(a, {tank: f.tank.value, timesteps: +f.timesteps.value, curriculum: f.curriculum.value,
+      init_model: f.resume.checked || f.curriculum.value === "v1" ? "" : f.init_model.value.trim()});
+    try { const r = await api("/api/start", a); INFO.settings.device = a.device; $("dlg").close(); toast("학습 시작: " + r.run, 3000); setTimeout(() => loadRuns(r.run), 1500); }
+    catch (err) { toast("시작 실패: " + err.message, 6000); }
+  };
+}
+function v6BuildPath(path) {
+  // The page may be refreshed while a dashboard started with the old default is still running.
+  return path?.replace(/TankGame_v6_(?:tactics_v2|cover)\.exe$/i, "TankGame_v6.exe");
+}
+function nextArcadeRun() {
+  const used = new Set([...$("runList").options].map(o => o.value));
+  let n = 1;
+  while (used.has("V7-Godot-" + n)) n++;
+  return "V7-Godot-" + n;
+}
+function arcadeDefaults(f) {
+  const prepared = [...$("runList").options].find(o => o.dataset.prepared === "true");
+  f.run.value = prepared?.value || nextArcadeRun(); f.resume.checked = Boolean(prepared); f.behavior_clone.checked = true;
+  const rec = INFO.recommended || {};
+  f.arcade_tank.value = ""; f.arcade_seed.value = rec.seed ?? 7; f.demos_dir.value = "";
+  f.timesteps.value = rec.timesteps ?? 65536; f.rotate_steps.value = rec.rotate_steps ?? 65536; f.cycles.value = rec.cycles ?? 10;
+  f.n_envs.value = rec.n_envs ?? 8; f.save_every.value = rec.save_every ?? 16384;
+}
+function openStart() {
+  const f = $("startForm"), s = INFO.settings;
+  f.godot.value = s.godot || ""; f.project.value = s.project || ""; f.python.value = s.python || ""; f.python.placeholder = INFO.deps?.python ? `(자동: ${INFO.deps.python})` : "(자동)";
+  let a = S?.run_json?.args;
+  const prepared = S?.v7 && !S.run_json?.sessions && S.run_json?.preparation === "ready";
+  if (prepared) a = {...INFO.recommended, curriculum: "v7", rotate: INFO.tanks.join(","),
+                     rotate_steps: INFO.recommended?.rotate_steps ?? 65536, cycles: INFO.recommended?.cycles ?? 10,
+                     n_envs: INFO.recommended?.n_envs ?? 8, save_every: INFO.recommended?.save_every ?? 16384, behavior_clone: true};
+  f.dataset.lastMode = "";
+  f.device.value = s.device || "auto";
+  f.terrain_course.value = a?.terrain_course || "";
+  for (const key of ["n_steps", "batch_size", "n_epochs"]) f[key].value = a?.[key] ?? "";
+  const rec = INFO.recommended || {};
+  f.init_model.value = ""; f.extra.value = "";
+  if (a && !S.alive && (["v4", "battle", "final", "v6", "v7"].includes(a.curriculum) || a.tank === "shared" || !rec.mode)) {   // 지금 보고 있는 실행을 이어서 하기 좋게 채운다
+    f.run.value = RUN; f.resume.checked = true; f.n_envs.value = a.n_envs;
+    f.mode.value = a.curriculum === "v7" ? "v7" : a.curriculum === "v6" ? "v6" : a.curriculum === "final" ? "final" : a.tank === "shared" ? (a.curriculum === "battle" ? "battle" : "shared") : a.rotate ? "rotate" : "single";
+    if (a.curriculum === "v7") {
+      f.arcade_tank.value = a.rotate ? "" : a.tank || "tiger1";
+      f.arcade_seed.value = a.seed ?? 1; f.demos_dir.value = a.demos_dir || "";
+      f.behavior_clone.checked = Boolean(prepared || a.behavior_clone);
+    }
+    f.branch_from.value = a.branch_from || "";
+    f.auto_envs.checked = a.curriculum !== "v6" || !!a.auto_envs;
+    f.curriculum.value = a.curriculum || "v1";
+    if (a.rotate || a.tank === "shared") { f.rotate.value = a.rotate || f.rotate.value; f.rotate_steps.value = a.rotate_steps; f.cycles.value = a.cycles; }
+    if (a.tank !== "shared") f.tank.value = a.tank;
+    f.timesteps.value = a.timesteps || f.timesteps.value;
+    f.record_every.value = a.record_every; f.save_every.value = a.save_every; f.speed_cap.value = a.speed_cap || 0;
+    $("initHint").textContent = "이어서 학습할 때는 저장된 모델을 씁니다";
+  } else {   // 새 실행: 현재 커리큘럼 권장 설정으로 채운다(그대로 시작 가능)
+    const d = new Date(), pad = n => String(n).padStart(2, "0");
+    f.run.value = `${rec.run_prefix || "cv41"}_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}_shared`;
+    f.resume.checked = false; f.mode.value = rec.mode || "shared"; f.curriculum.value = "v4";
+    f.timesteps.value = rec.timesteps ?? 80000000; f.rotate_steps.value = rec.rotate_steps ?? 3000000; f.cycles.value = rec.cycles ?? 3;
+    if (rec.mode === "v7") arcadeDefaults(f);
+    if (rec.mode === "v6") { f.run.value = "V6-1"; f.rotate_steps.value = 2000000; f.cycles.value = 10; f.branch_from.value = rec.final_source || "V5run 1"; f.godot.value = v6BuildPath(INFO.v6_godot); }
+    if (rec.mode === "final") { f.run.value = "FINAL-1"; f.rotate_steps.value = 2000000; f.cycles.value = 10; f.branch_from.value = rec.final_source || "V5run 1"; f.godot.value = INFO.final_godot; }
+    if (rec.mode !== "v7") f.n_envs.value = rec.n_envs ?? Math.max(1, Math.min(8, INFO.cpu_count - 2));
+    f.record_every.value = rec.record_every ?? 100; if (rec.mode !== "v7") f.save_every.value = rec.save_every ?? 100000; f.speed_cap.value = 0;
+    // 기본은 새 정책(예전 모델의 행동 습관·gSDE 잡음 문제를 물려받지 않게). 이어받으려면 경로를 직접 넣는다.
+    f.init_model.placeholder = rec.init_model ? rec.init_model.path : "(새 정책)";
+    $("initHint").textContent = rec.init_model ? `비우면 새 정책 · 최근 공통 모델 ${rec.init_model.version}(${rec.init_model.stage})을 이어받으려면 회색 경로를 입력` : "";
+  }
+  f.init_model.disabled = f.resume.checked;
+  f.start_stage.value = "";
+  f.mode.onchange();
+  $("cpuHint").textContent = `논리 코어 ${INFO.cpu_count}개. 환경 수를 바꾸며 초당 결정 수를 비교하세요. GPU를 선택해도 시뮬레이션은 CPU에서 실행됩니다. 실행 이름을 비우면 날짜·시각으로 정해집니다.`;
+  $("dlg").showModal();
+}
+
+// ------------------------------------------------------------------ 패키지 확인·설치
+let depsTimer = null;
+function renderHardware() {
+  if (S?.v7) {
+    $("hardwareInfo").textContent = "V7 · Godot에서 3D 시뮬레이션, CPU에서 PPO 갱신";
+    return;
+  }
+  const hw = INFO.deps?.runtime || {}, rt = S?.status?.runtime || S?.run_json?.runtime || {};
+  const ready = hw.cuda_available ? `CUDA 준비 완료 · ${esc(hw.gpus?.map(g => g.name).join(", "))}`
+    : "CUDA 사용 불가 · GPU 설치는 training/python/setup_gpu.bat 실행 후 다시 확인";
+  const current = rt.device ? `<br>${S?.alive ? "현재 학습" : "마지막 실행"}: <b>추론 ${esc(rt.inference_device || rt.device)} / 갱신 ${esc(rt.update_device || rt.device)}</b> · ${esc(rt.gpu_name || "CPU")} · batch ${rt.batch_size} · 수집 ${rt.rollout_size} · torch 스레드 ${rt.torch_threads}` : "";
+  const memory = S?.alive && S.status?.gpu_memory?.allocated_mib != null ? `<br>학습 프로세스 PyTorch 할당: ${S.status.gpu_memory.allocated_mib} MiB (예약 ${S.status.gpu_memory.reserved_mib} MiB)` : "";
+  const counters = (S?.gpu_status?.gpus || []).map(g => `<br>GPU ${esc(g.index)} 전체 사용률 ${esc(g.utilization)}% · VRAM ${esc(g.used_mib)} / ${esc(g.total_mib)} MiB · ${esc(g.power_w)} W`).join("");
+  $("hardwareInfo").innerHTML = `${ready}<br>PyTorch ${esc(hw.torch || "확인 중")} · CUDA ${esc(hw.cuda_version || "없음")}${current}${memory}${counters}`;
+}
+function renderDeps(d) {
+  renderHardware();
+  const box = $("depsBox"), inst = d.install, running = inst && inst.state === "running";
+  if (d.state === "ok" && !running) { if (!box.hidden && inst && inst.state === "done") toast("필수 패키지 설치 완료 — 이제 학습을 시작할 수 있습니다", 4000); box.hidden = true; return false; }
+  box.hidden = false;
+  const py = `<code>${esc(d.python || "")}</code>${d.version ? ` (Python ${esc(d.version)})` : ""}`;
+  if (running) { $("depsTitle").textContent = "필수 패키지 설치 중… (처음 한 번, torch 때문에 수 분 걸릴 수 있음)"; $("depsBody").innerHTML = `학습용 Python: ${py}`; }
+  else if (d.state === "checking" || d.state === "unknown") { $("depsTitle").textContent = "학습용 Python 패키지 확인 중…"; $("depsBody").innerHTML = py; }
+  else if (d.state === "missing") {
+    $("depsTitle").textContent = "학습에 필요한 Python 패키지가 없습니다";
+    $("depsBody").innerHTML = `학습용 Python: ${py}<br>없는 패키지: <b>${esc(d.missing.join(", "))}</b><br>` +
+      `"필수 패키지 설치"는 일반 패키지를 설치합니다. GPU 학습 환경은 <code>setup_gpu.bat</code>로 준비하세요. ` +
+      (d.venv ? "" : `가상환경(.venv)을 따로 쓰고 싶으면 README 의 설치 절차대로 만든 뒤 대시보드를 다시 열면 자동으로 그쪽을 씁니다.`);
+  } else { $("depsTitle").textContent = "학습용 Python 을 실행하지 못했습니다"; $("depsBody").innerHTML = `${py}<br><pre class="log">${esc(d.detail || "")}</pre>새 학습 창의 "학습용 Python" 칸에 올바른 python.exe 경로를 넣어 주세요.`; }
+  if (inst && inst.state === "error") $("depsTitle").textContent = "설치 실패 — 아래 로그를 확인하세요";
+  $("btnInstall").disabled = running || d.state === "checking"; $("btnRecheck").disabled = running;
+  $("depsLog").hidden = !inst; if (inst) { $("depsLog").textContent = inst.log || ""; $("depsLog").scrollTop = 1e9; }
+  return running || d.state === "checking" || d.state === "unknown";
+}
+async function pollDeps(refresh) {
+  clearTimeout(depsTimer);
+  try { const d = await api("/api/deps" + (refresh ? "?refresh=1" : "")); INFO.deps = d; if (renderDeps(d)) depsTimer = setTimeout(() => pollDeps(false), 2000); }
+  catch (e) { depsTimer = setTimeout(() => pollDeps(false), 4000); }
+}
+
+async function init() {
+  INFO = await api("/api/info");
+  for (const s of INFO.stages) if (s.label && !STAGE_LABEL[s.id]) STAGE_LABEL[s.id] = s.label;
+  $("btnInstall").onclick = async () => { try { await api("/api/install", {}); pollDeps(false); } catch (e) { toast("실패: " + e.message, 5000); } };
+  $("btnRecheck").onclick = () => { $("depsTitle").textContent = "확인 중…"; pollDeps(true); };
+  pollDeps(false);
+  try { $("showV1").checked = localStorage.getItem("showV1") === "1"; } catch (e) {}
+  $("showV1").onchange = () => { try { localStorage.setItem("showV1", $("showV1").checked ? "1" : "0"); } catch (e) {} fillStageSelects(); if (S) render(); };
+  fillStageSelects(); hookRichTips(); wireRecords(); loadRecords();
+  setInterval(() => { if (!$("recViewer").hidden) return; loadRecords(); }, 60000);
+  $("startForm").terrain_course.innerHTML = `<option value="">자동: 저장된 코스부터 순차 승급</option>` + (INFO.terrain_courses || []).map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("");
+  const tOpts = INFO.tanks.map(t => `<option value="${t}">${TANK_LABEL[t]}</option>`).join("");
+  $("tankSel").innerHTML = `<option value="">전체</option>` + tOpts;
+  $("startForm").tank.innerHTML = tOpts;
+  buildCharts(); wire();
+  const runs = await loadRuns();
+  if (!runs.length) openStart();
+  timer = setInterval(poll, 2000);
+  setInterval(() => loadRuns().catch(() => {}), 10000);
+  addEventListener("resize", () => S && drawCharts());
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => S && drawCharts());
+}
+init().catch(e => { document.body.insertAdjacentHTML("afterbegin", `<p style="padding:16px;color:#c9473f">대시보드 초기화 실패: ${esc(e.message)}</p>`); });
+</script>
+</body>
+</html>

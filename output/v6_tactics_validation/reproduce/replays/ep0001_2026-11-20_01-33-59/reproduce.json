@@ -1,0 +1,157 @@
+{
+  "expected_hash": "d4b470c1222ee404c1e014274e128434",
+  "final_hash": "d4b470c1222ee404c1e014274e128434",
+  "ok": true,
+  "result": {
+    "combat_rewards": {
+      "sherman75_1": {
+        "blocked_shot": -2.4,
+        "exchange_own": -120,
+        "loss": -60,
+        "miss": -0.4,
+        "time": -0.72
+      },
+      "tiger1_0": {
+        "aim_alignment": 1.99686558394587,
+        "aim_overlap": 1.81926319430769,
+        "aimed_fire": 0.301314687422309,
+        "blocked_shot": -0.9,
+        "exchange_contrib": 40,
+        "exchange_enemy": 200,
+        "hit+penetration": 0.2,
+        "hit+penetration+module_destroyed": 0.2,
+        "hit+penetration+module_destroyed+knockout": 0.2,
+        "miss": -0.15,
+        "near_miss": 0.143153956119576,
+        "position": 4.97,
+        "time": -0.722,
+        "win": 100
+      }
+    },
+    "decisions": 361,
+    "destroyed_obstacles": [],
+    "done": true,
+    "duration_s": 36.1,
+    "exchange": {
+      "team_lost": [
+        0,
+        1
+      ],
+      "team_size": [
+        1,
+        1
+      ],
+      "version": 1
+    },
+    "final_hash": "d4b470c1222ee404c1e014274e128434",
+    "reason": "elimination",
+    "replay_dir": "C:\\Users\\work\\Desktop\\TankGame\\TankGame-v6\\output\\v6_tactics_validation\\reproduce/replays/ep0001_2026-11-20_01-33-59",
+    "scenario": {
+      "best_objective_m": -1,
+      "cover": {
+
+      },
+      "cover_hold_s": 0,
+      "driving_version": 1,
+      "enemy_seen": false,
+      "enemy_shots": 0,
+      "evade_version": 0,
+      "exposed_s": 36,
+      "fire_cue_received": false,
+      "forward_m": 0,
+      "goal": "battle",
+      "hits_taken": 0,
+      "hull_exposed_s": 36,
+      "id": "v6_1v1",
+      "longest_cover_s": 0,
+      "objective_reached": false,
+      "path_m": 1.07,
+      "pens_taken": 0,
+      "projectiles": {
+        "in_flight": 0,
+        "launched": 14,
+        "resolved": 14,
+        "version": 1
+      },
+      "relocated": [],
+      "reverse_m": 0,
+      "reward_components": {
+        "aim_alignment": 1.99686558394587,
+        "aim_overlap": 1.81926319430769,
+        "aimed_fire": 0.301314687422309,
+        "blocked_shot": -0.9,
+        "exchange_contrib": 40,
+        "exchange_enemy": 200,
+        "hit+penetration": 0.2,
+        "hit+penetration+module_destroyed": 0.2,
+        "hit+penetration+module_destroyed+knockout": 0.2,
+        "miss": -0.15,
+        "near_miss": 0.143153956119576,
+        "position": 4.97,
+        "time": -0.722,
+        "win": 100
+      },
+      "route_remaining_m": -1,
+      "shaping_scale": 1,
+      "status": "operational",
+      "turret_only_s": 0,
+      "variant": "valley",
+      "version": 1,
+      "zone_s": 0
+    },
+    "seed": 1813382119,
+    "spawn_distance_m": 228.62,
+    "stage": "v6_1v1",
+    "success": true,
+    "tanks": [
+      {
+        "hits": 3,
+        "kills": 1,
+        "name": "tiger1_0",
+        "pens": 3,
+        "return": 348.0586,
+        "reward_components": {
+          "aim_alignment": 1.99686558394587,
+          "aim_overlap": 1.81926319430769,
+          "aimed_fire": 0.301314687422309,
+          "blocked_shot": -0.9,
+          "exchange_contrib": 40,
+          "exchange_enemy": 200,
+          "hit+penetration": 0.2,
+          "hit+penetration+module_destroyed": 0.2,
+          "hit+penetration+module_destroyed+knockout": 0.2,
+          "miss": -0.15,
+          "near_miss": 0.143153956119576,
+          "position": 4.97,
+          "time": -0.722,
+          "win": 100
+        },
+        "shots": 6,
+        "status": "operational",
+        "tank": "tiger1",
+        "team": 0
+      },
+      {
+        "hits": 0,
+        "kills": 0,
+        "name": "sherman75_1",
+        "pens": 0,
+        "return": -183.52,
+        "reward_components": {
+          "blocked_shot": -2.4,
+          "exchange_own": -120,
+          "loss": -60,
+          "miss": -0.4,
+          "time": -0.72
+        },
+        "shots": 8,
+        "status": "knocked_out",
+        "tank": "sherman75",
+        "team": 1
+      }
+    ],
+    "ticks": 1083,
+    "uid": "V6-v2-smoke_tiger1_0000001_v6_1v1_valley_tiger1",
+    "winner": 0
+  }
+}

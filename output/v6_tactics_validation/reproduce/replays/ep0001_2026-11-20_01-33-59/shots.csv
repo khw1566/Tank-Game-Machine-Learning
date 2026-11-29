@@ -1,0 +1,15 @@
+t_s,shooter,shooter_team,target,target_team,shell,hit,result,zone,distance_m,impact_angle_deg,plate_mm,effective_mm,pen_mean_mm,pen_roll_mm,pen_probability,from_x,from_z,hit_x,hit_y,hit_z,events,damage
+0.067,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-94.29,94.45,-54.47,0.46,84.65,,
+0.100,tiger1_0,0,-,-1,PzGr.39 (APCBC-HE),false,blocked,,,,,,,,,70.97,-45.64,23.54,2.26,-16.44,,
+5.100,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-94.33,97.18,-64.84,1.01,105.30,,
+7.333,tiger1_0,0,sherman75_1,1,PzGr.39 (APCBC-HE),true,penetration,hull_front_upper,219.2,54.7,51,80.6,135.1,153.2,0.963,71.30,-44.78,-96.76,4.82,95.95,penetration|filler_detonation,
+10.267,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-94.63,99.55,-71.79,1.06,125.69,,
+14.400,tiger1_0,0,sherman75_1,1,PzGr.39 (APCBC-HE),true,penetration,hull_side_lower,217.8,41.1,38,47.3,125.2,110.4,1,71.24,-44.76,-96.44,4.33,94.20,track_hit|penetration|filler_detonation,track_left:ok>destroyed
+15.267,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-96.68,101.00,-99.23,2.23,126.20,,
+20.333,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-93.98,100.90,-92.57,1.85,125.41,,
+21.433,tiger1_0,0,-,-1,PzGr.39 (APCBC-HE),false,blocked,,,,,,,,,71.25,-44.60,-96.33,3.34,100.56,,
+25.400,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-95.37,100.55,-110.57,3.05,149.02,,
+28.500,tiger1_0,0,-,-1,PzGr.39 (APCBC-HE),false,blocked,,,,,,,,,71.10,-44.71,-111.31,5.21,105.09,,
+30.500,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-95.79,99.73,-125.04,4.27,148.82,,
+35.467,sherman75_1,1,-,-1,76mm APCBC · 훈련 조정,false,blocked,,,,,,,,,-97.18,98.43,-113.05,4.93,111.26,,
+36.000,tiger1_0,0,sherman75_1,1,PzGr.39 (APCBC-HE),true,penetration,hull_side_upper,216.4,72.7,38,101.7,135.2,129.1,0.425,70.97,-44.58,-94.93,5.39,94.38,penetration|filler_detonation|crew_bailed_out|knocked_out:crew_bailed_out,fuel_l:ok>destroyed

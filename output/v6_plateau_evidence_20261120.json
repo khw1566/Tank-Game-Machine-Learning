@@ -1,0 +1,405 @@
+{
+  "cutoff": 5400004,
+  "run": "C:\\Users\\work\\AppData\\Local\\TankGameML\\training\\runs\\V6-1",
+  "all": {
+    "n": 4571,
+    "win": 0.45744913585648656,
+    "reasons": {
+      "elimination": 2965,
+      "time_limit": 1606
+    },
+    "path_median": 8.31,
+    "duration_mean": 79.51170422227084,
+    "shots_mean": 11.675563334062568,
+    "hit_rate": 0.08064606794206375,
+    "return_mean": 105.0477617151608
+  },
+  "recent": {
+    "n": 1500,
+    "win": 0.4886666666666667,
+    "reasons": {
+      "elimination": 974,
+      "time_limit": 526
+    },
+    "path_median": 8.965,
+    "duration_mean": 78.72126666666666,
+    "shots_mean": 11.642,
+    "hit_rate": 0.08429250415163489,
+    "return_mean": 120.39243913333334
+  },
+  "step_bins": {
+    "1700000": {
+      "n": 541,
+      "win": 0.41404805914972276,
+      "reasons": {
+        "elimination": 348,
+        "time_limit": 193
+      },
+      "path_median": 5.55,
+      "duration_mean": 82.82883548983364,
+      "shots_mean": 12.053604436229206,
+      "hit_rate": 0.07376169299187241,
+      "return_mean": 80.93416839186692
+    },
+    "2200000": {
+      "n": 632,
+      "win": 0.42563291139240506,
+      "reasons": {
+        "time_limit": 216,
+        "elimination": 416
+      },
+      "path_median": 9.524999999999999,
+      "duration_mean": 79.27183544303797,
+      "shots_mean": 11.544303797468354,
+      "hit_rate": 0.07881030701754387,
+      "return_mean": 89.7793878164557
+    },
+    "2700000": {
+      "n": 610,
+      "win": 0.4524590163934426,
+      "reasons": {
+        "elimination": 385,
+        "time_limit": 225
+      },
+      "path_median": 11.515,
+      "duration_mean": 82.05672131147541,
+      "shots_mean": 11.973770491803279,
+      "hit_rate": 0.07639649507119387,
+      "return_mean": 104.01659754098361
+    },
+    "3200000": {
+      "n": 638,
+      "win": 0.4482758620689655,
+      "reasons": {
+        "time_limit": 225,
+        "elimination": 413
+      },
+      "path_median": 6.98,
+      "duration_mean": 78.83777429467085,
+      "shots_mean": 11.600313479623825,
+      "hit_rate": 0.07755708688015132,
+      "return_mean": 99.74800501567398
+    },
+    "3700000": {
+      "n": 624,
+      "win": 0.46634615384615385,
+      "reasons": {
+        "elimination": 412,
+        "time_limit": 212
+      },
+      "path_median": 6.735,
+      "duration_mean": 77.15897435897436,
+      "shots_mean": 11.373397435897436,
+      "hit_rate": 0.08665633366211076,
+      "return_mean": 110.18805929487179
+    },
+    "4200000": {
+      "n": 646,
+      "win": 0.49226006191950467,
+      "reasons": {
+        "elimination": 431,
+        "time_limit": 215
+      },
+      "path_median": 7.734999999999999,
+      "duration_mean": 77.31377708978329,
+      "shots_mean": 11.36687306501548,
+      "hit_rate": 0.08470652321939262,
+      "return_mean": 118.1238100619195
+    },
+    "4700000": {
+      "n": 636,
+      "win": 0.49528301886792453,
+      "reasons": {
+        "elimination": 407,
+        "time_limit": 229
+      },
+      "path_median": 9.465,
+      "duration_mean": 78.69984276729559,
+      "shots_mean": 11.663522012578616,
+      "hit_rate": 0.08425451604205986,
+      "return_mean": 125.43795220125786
+    },
+    "5200000": {
+      "n": 244,
+      "win": 0.45901639344262296,
+      "reasons": {
+        "elimination": 153,
+        "time_limit": 91
+      },
+      "path_median": 10.48,
+      "duration_mean": 82.12991803278689,
+      "shots_mean": 12.25,
+      "hit_rate": 0.08497825359652057,
+      "return_mean": 113.58254508196721
+    }
+  },
+  "recent_by_map_opponent": {
+    "rolling_woods/rule": {
+      "n": 147,
+      "win": 0.5306122448979592,
+      "reasons": {
+        "elimination": 126,
+        "time_limit": 21
+      },
+      "path_median": 5.41,
+      "duration_mean": 49.166666666666664,
+      "shots_mean": 7.496598639455782,
+      "hit_rate": 0.132486388384755,
+      "return_mean": 118.20015034013605
+    },
+    "rolling_woods/model": {
+      "n": 149,
+      "win": 0.4161073825503356,
+      "reasons": {
+        "time_limit": 78,
+        "elimination": 71
+      },
+      "path_median": 15.53,
+      "duration_mean": 98.29395973154362,
+      "shots_mean": 14.328859060402685,
+      "hit_rate": 0.06323185011709602,
+      "return_mean": 98.0310033557047
+    },
+    "ridgeline/rule": {
+      "n": 138,
+      "win": 0.36231884057971014,
+      "reasons": {
+        "elimination": 73,
+        "time_limit": 65
+      },
+      "path_median": 23.255,
+      "duration_mean": 102.66304347826087,
+      "shots_mean": 14.840579710144928,
+      "hit_rate": 0.0439453125,
+      "return_mean": 65.18152391304348
+    },
+    "ridgeline/model": {
+      "n": 160,
+      "win": 0.15,
+      "reasons": {
+        "time_limit": 134,
+        "elimination": 26
+      },
+      "path_median": 28.78,
+      "duration_mean": 134.490625,
+      "shots_mean": 19.325,
+      "hit_rate": 0.01520051746442432,
+      "return_mean": -3.261186874999997
+    },
+    "village/rule": {
+      "n": 151,
+      "win": 0.5562913907284768,
+      "reasons": {
+        "elimination": 137,
+        "time_limit": 14
+      },
+      "path_median": 13.78,
+      "duration_mean": 51.942384105960265,
+      "shots_mean": 8.006622516556291,
+      "hit_rate": 0.12489660876757651,
+      "return_mean": 128.05465562913906
+    },
+    "village/model": {
+      "n": 154,
+      "win": 0.577922077922078,
+      "reasons": {
+        "elimination": 99,
+        "time_limit": 55
+      },
+      "path_median": 24.325000000000003,
+      "duration_mean": 85.0474025974026,
+      "shots_mean": 12.46103896103896,
+      "hit_rate": 0.09900990099009901,
+      "return_mean": 168.06286493506494
+    },
+    "valley/rule": {
+      "n": 163,
+      "win": 0.50920245398773,
+      "reasons": {
+        "elimination": 130,
+        "time_limit": 33
+      },
+      "path_median": 3.01,
+      "duration_mean": 53.32515337423313,
+      "shots_mean": 8.159509202453988,
+      "hit_rate": 0.11729323308270677,
+      "return_mean": 115.29288098159509
+    },
+    "valley/model": {
+      "n": 153,
+      "win": 0.6013071895424836,
+      "reasons": {
+        "time_limit": 55,
+        "elimination": 98
+      },
+      "path_median": 3.89,
+      "duration_mean": 78.63202614379085,
+      "shots_mean": 11.72549019607843,
+      "hit_rate": 0.10590858416945373,
+      "return_mean": 182.09718300653594
+    },
+    "boulder_field/rule": {
+      "n": 125,
+      "win": 0.576,
+      "reasons": {
+        "elimination": 108,
+        "time_limit": 17
+      },
+      "path_median": 4.36,
+      "duration_mean": 50.0856,
+      "shots_mean": 7.76,
+      "hit_rate": 0.1463917525773196,
+      "return_mean": 142.9860336
+    },
+    "boulder_field/model": {
+      "n": 160,
+      "win": 0.61875,
+      "reasons": {
+        "time_limit": 54,
+        "elimination": 106
+      },
+      "path_median": 6.65,
+      "duration_mean": 78.74125,
+      "shots_mean": 11.65,
+      "hit_rate": 0.12070815450643776,
+      "return_mean": 189.928498125
+    }
+  },
+  "recent_by_reason": {
+    "elimination": {
+      "n": 974,
+      "win": 0.7525667351129364,
+      "reasons": {
+        "elimination": 974
+      },
+      "path_median": 4.0600000000000005,
+      "duration_mean": 40.22782340862423,
+      "shots_mean": 6.3932238193018485,
+      "hit_rate": 0.2150313152400835,
+      "return_mean": 214.760468275154
+    },
+    "time_limit": {
+      "n": 526,
+      "win": 0.0,
+      "reasons": {
+        "time_limit": 526
+      },
+      "path_median": 30.145000000000003,
+      "duration_mean": 150.0,
+      "shots_mean": 21.361216730038024,
+      "hit_rate": 0.01183695265218939,
+      "return_mean": -54.349880988593156
+    }
+  },
+  "opponent_versions": {
+    "scripted": 2223,
+    "shared/step_001743804.zip": 1803,
+    "sherman75/step_002628004_01795103815881264300.zip": 388,
+    "sherman75/step_002600004_01795103783874199900.zip": 14,
+    "sherman75/step_002300004_01795103456981973400.zip": 18,
+    "sherman75/step_002500004_01795103671965009300.zip": 17,
+    "sherman75/step_002400004_01795103563651436200.zip": 16,
+    "sherman75/step_001743804_01795102855793869900.zip": 11,
+    "sherman75/step_001800004_01795102915611334900.zip": 14,
+    "sherman75/step_001900004_01795103024512249700.zip": 21,
+    "sherman75/step_002100004_01795103238086744800.zip": 16,
+    "sherman75/step_002200004_01795103346533663400.zip": 15,
+    "sherman75/step_002000004_01795103131046261600.zip": 15
+  },
+  "samples": {
+    "first250": {
+      "n": 250,
+      "last_uid": "V6-1_tiger1_0000250_v6_1v1_ridgeline_tiger1",
+      "shots": {
+        "Terrain": 983,
+        "hit": 202,
+        "none": 1508,
+        "Wall": 19,
+        "Stone": 318,
+        "Tree": 36,
+        "Hedge": 8
+      },
+      "position_component_episodes": 0,
+      "brake_mean": 0.254465231259668,
+      "brake_over_half": 0.22151628878924606,
+      "throttle_sign_run_median_s": 0.1,
+      "throttle_sign_run_mean_s": 0.19367780066266677
+    },
+    "last250": {
+      "n": 250,
+      "last_uid": "V6-1_tiger1_0004594_v6_1v1_ridgeline_tiger1",
+      "shots": {
+        "Tree": 19,
+        "Terrain": 2179,
+        "hit": 264,
+        "none": 193,
+        "Stone": 363,
+        "Wall": 20,
+        "Hedge": 7
+      },
+      "position_component_episodes": 0,
+      "brake_mean": 0.5598604116744191,
+      "brake_over_half": 0.5686771265357227,
+      "throttle_sign_run_median_s": 0.2,
+      "throttle_sign_run_mean_s": 0.3500510430109598
+    },
+    "last300": {
+      "n": 300,
+      "last_uid": "V6-1_tiger1_0004594_v6_1v1_ridgeline_tiger1",
+      "shots": {
+        "Terrain": 2663,
+        "none": 220,
+        "Tree": 26,
+        "hit": 306,
+        "Stone": 400,
+        "Hedge": 9,
+        "Wall": 21
+      },
+      "position_component_episodes": 0,
+      "brake_mean": 0.5580383083317103,
+      "brake_over_half": 0.5667391952188308,
+      "throttle_sign_run_median_s": 0.2,
+      "throttle_sign_run_mean_s": 0.34651422197434467
+    }
+  },
+  "promotion_at_saved_state": {
+    "rolling_woods@tiger1": {
+      "n": 60,
+      "win": 0.6166666666666667,
+      "resolved": 0.7666666666666667,
+      "path_median": 8.125
+    },
+    "ridgeline@tiger1": {
+      "n": 60,
+      "win": 0.26666666666666666,
+      "resolved": 0.3333333333333333,
+      "path_median": 26.655
+    },
+    "village@tiger1": {
+      "n": 60,
+      "win": 0.43333333333333335,
+      "resolved": 0.6666666666666666,
+      "path_median": 29.585
+    },
+    "valley@tiger1": {
+      "n": 60,
+      "win": 0.48333333333333334,
+      "resolved": 0.7,
+      "path_median": 2.605
+    },
+    "boulder_field@tiger1": {
+      "n": 60,
+      "win": 0.5666666666666667,
+      "resolved": 0.6833333333333333,
+      "path_median": 7.285
+    }
+  },
+  "promotion_state_note": "Live saved state read separately; may be later than CSV cutoff.",
+  "discounts": {
+    "10": 0.6057704364907279,
+    "30": 0.22229219984074694,
+    "60": 0.04941382211003858,
+    "100": 0.0066539685788319656,
+    "150": 0.0005427766029404467
+  }
+}

@@ -1,0 +1,1 @@
+{"tank": "tiger1", "from": "v6_1v1", "to": "v6_1v1", "reason": "assessment_upgrade", "reward_version": 2, "global_step": 5693194, "episodes": 0, "success_rate": 0.0, "wall_time": 1795105850.49, "learner_policy": "V6-v2-smoke/tiger1/step_005693194"}

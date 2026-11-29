@@ -1,0 +1,334 @@
+[train] 교대 1/1: tiger1 1024 스텝
+[model] V6 관측 입력 확장: 기존 가중치·optimizer·누적 스텝 보존 → C:\Users\work\AppData\Local\Temp\tankgame-cover-check-o3vc46_k\runs\V6-1\input_migrations\8cc69c46ad9c1b23cdc8f8a6_target_occlusion_762.zip
+[curriculum] 평가 v3: 기존 모델을 유지하고 v6_1v1부터 진행합니다
+[train] tiger1: 이어서 학습, 13977994 스텝, 단계 v6_1v1
+[device] cpu / CPU / torch 2.15.0+cpu / batch 256 / rollout 256 / RolloutBuffer / 추론 cpu / 갱신 cpu
+Logging to C:\Users\work\AppData\Local\Temp\tankgame-cover-check-o3vc46_k\runs\V6-1\sb3\tiger1\20261120_091450_784530_e8668c
+[curriculum] tiger1: v6_1v1 → v6_1v1 (성공률 0.00, 0 에피소드, assessment_upgrade)
+[train] tiger1: 저장 V6-1/tiger1/step_013977994 (단계 v6_1v1)
+------------------------------------
+| curriculum/           |          |
+|    shaping_scale      | 1        |
+|    stage_idx          | 0        |
+|    success_rate       | 0        |
+| rollout/              |          |
+|    ep_len_mean        | 782      |
+|    ep_rew_mean        | 146      |
+| time/                 |          |
+|    fps                | 183      |
+|    iterations         | 1        |
+|    time_elapsed       | 1        |
+|    total_timesteps    | 13978250 |
+| train/                |          |
+|    ent_coef_scheduled | 0.003    |
+------------------------------------
+-------------------------------------------
+| curriculum/             |               |
+|    shaping_scale        | 1             |
+|    stage_idx            | 0             |
+|    success_rate         | 0             |
+| rollout/                |               |
+|    ep_len_mean          | 782           |
+|    ep_rew_mean          | 146           |
+| time/                   |               |
+|    fps                  | 178           |
+|    iterations           | 2             |
+|    time_elapsed         | 2             |
+|    total_timesteps      | 13978506      |
+| train/                  |               |
+|    approx_kl            | 6.7458255e-05 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    ent_coef_scheduled   | 0.003         |
+|    entropy_loss         | -5.93         |
+|    explained_variance   | 0.585         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 406           |
+|    n_updates            | 5421          |
+|    policy_gradient_loss | 5.54e-05      |
+|    std                  | 0.418         |
+|    value_loss           | 837           |
+-------------------------------------------
+-------------------------------------------
+| curriculum/             |               |
+|    shaping_scale        | 1             |
+|    stage_idx            | 0             |
+|    success_rate         | 1             |
+| rollout/                |               |
+|    ep_len_mean          | 783           |
+|    ep_rew_mean          | 146           |
+| success/                |               |
+|    v6_1v1               | 1             |
+| time/                   |               |
+|    fps                  | 182           |
+|    iterations           | 3             |
+|    time_elapsed         | 4             |
+|    total_timesteps      | 13978762      |
+| train/                  |               |
+|    approx_kl            | 4.6320492e-05 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    ent_coef_scheduled   | 0.003         |
+|    entropy_loss         | -5.93         |
+|    explained_variance   | 0.597         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 1.01e+03      |
+|    n_updates            | 5423          |
+|    policy_gradient_loss | -0.000418     |
+|    std                  | 0.418         |
+|    value_loss           | 2.03e+03      |
+-------------------------------------------
+------------------------------------------
+| curriculum/             |              |
+|    shaping_scale        | 1            |
+|    stage_idx            | 0            |
+|    success_rate         | 0.5          |
+| rollout/                |              |
+|    ep_len_mean          | 772          |
+|    ep_rew_mean          | 146          |
+| success/                |              |
+|    v6_1v1               | 0            |
+| time/                   |              |
+|    fps                  | 185          |
+|    iterations           | 4            |
+|    time_elapsed         | 5            |
+|    total_timesteps      | 13979018     |
+| train/                  |              |
+|    approx_kl            | 4.017679e-05 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    ent_coef_scheduled   | 0.00299      |
+|    entropy_loss         | -5.93        |
+|    explained_variance   | 0.856        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 514          |
+|    n_updates            | 5425         |
+|    policy_gradient_loss | -0.000383    |
+|    std                  | 0.418        |
+|    value_loss           | 1.05e+03     |
+------------------------------------------
+[train] tiger1: 저장 V6-1/tiger1/step_013979018 (단계 v6_1v1)
+[train] 교대 1/1: sherman75 1024 스텝
+[model] V6 관측 입력 확장: 기존 가중치·optimizer·누적 스텝 보존 → C:\Users\work\AppData\Local\Temp\tankgame-cover-check-o3vc46_k\runs\V6-1\input_migrations\bb5509557cabc512f42412aa_target_occlusion_762.zip
+[curriculum] 평가 v3: 기존 모델을 유지하고 v6_1v1부터 진행합니다
+[train] sherman75: 이어서 학습, 9200014 스텝, 단계 v6_1v1
+[device] cpu / CPU / torch 2.15.0+cpu / batch 256 / rollout 256 / RolloutBuffer / 추론 cpu / 갱신 cpu
+Logging to C:\Users\work\AppData\Local\Temp\tankgame-cover-check-o3vc46_k\runs\V6-1\sb3\sherman75\20261120_091458_237317_8e3119
+[curriculum] sherman75: v6_1v1 → v6_1v1 (성공률 0.00, 0 에피소드, assessment_upgrade)
+[train] sherman75: 저장 V6-1/sherman75/step_009200014 (단계 v6_1v1)
+------------------------------------
+| curriculum/           |          |
+|    shaping_scale      | 1        |
+|    stage_idx          | 0        |
+|    success_rate       | 0        |
+| rollout/              |          |
+|    ep_len_mean        | 815      |
+|    ep_rew_mean        | -109     |
+| time/                 |          |
+|    fps                | 268      |
+|    iterations         | 1        |
+|    time_elapsed       | 0        |
+|    total_timesteps    | 9200270  |
+| train/                |          |
+|    ent_coef_scheduled | 0.003    |
+------------------------------------
+-------------------------------------------
+| curriculum/             |               |
+|    shaping_scale        | 1             |
+|    stage_idx            | 0             |
+|    success_rate         | 0             |
+| rollout/                |               |
+|    ep_len_mean          | 815           |
+|    ep_rew_mean          | -109          |
+| time/                   |               |
+|    fps                  | 277           |
+|    iterations           | 2             |
+|    time_elapsed         | 1             |
+|    total_timesteps      | 9200526       |
+| train/                  |               |
+|    approx_kl            | 5.6552468e-05 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    ent_coef_scheduled   | 0.003         |
+|    entropy_loss         | -7.34         |
+|    explained_variance   | -5.32         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 819           |
+|    n_updates            | 3584          |
+|    policy_gradient_loss | -0.000246     |
+|    std                  | 0.473         |
+|    value_loss           | 1.62e+03      |
+-------------------------------------------
+-------------------------------------------
+| curriculum/             |               |
+|    shaping_scale        | 1             |
+|    stage_idx            | 0             |
+|    success_rate         | 0             |
+| rollout/                |               |
+|    ep_len_mean          | 814           |
+|    ep_rew_mean          | -109          |
+| success/                |               |
+|    v6_1v1               | 0             |
+| time/                   |               |
+|    fps                  | 266           |
+|    iterations           | 3             |
+|    time_elapsed         | 2             |
+|    total_timesteps      | 9200782       |
+| train/                  |               |
+|    approx_kl            | 4.0913466e-05 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    ent_coef_scheduled   | 0.003         |
+|    entropy_loss         | -7.34         |
+|    explained_variance   | -1.01         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 414           |
+|    n_updates            | 3586          |
+|    policy_gradient_loss | -0.000497     |
+|    std                  | 0.473         |
+|    value_loss           | 847           |
+-------------------------------------------
+------------------------------------------
+| curriculum/             |              |
+|    shaping_scale        | 1            |
+|    stage_idx            | 0            |
+|    success_rate         | 0            |
+| rollout/                |              |
+|    ep_len_mean          | 814          |
+|    ep_rew_mean          | -109         |
+| time/                   |              |
+|    fps                  | 235          |
+|    iterations           | 4            |
+|    time_elapsed         | 4            |
+|    total_timesteps      | 9201038      |
+| train/                  |              |
+|    approx_kl            | 2.863328e-05 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    ent_coef_scheduled   | 0.00299      |
+|    entropy_loss         | -7.34        |
+|    explained_variance   | 0.749        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 682          |
+|    n_updates            | 3588         |
+|    policy_gradient_loss | -0.000388    |
+|    std                  | 0.473        |
+|    value_loss           | 1.4e+03      |
+------------------------------------------
+[train] sherman75: 저장 V6-1/sherman75/step_009201038 (단계 v6_1v1)
+[train] 교대 1/1: t34_76 1024 스텝
+[model] V6 관측 입력 확장: 기존 가중치·optimizer·누적 스텝 보존 → C:\Users\work\AppData\Local\Temp\tankgame-cover-check-o3vc46_k\runs\V6-1\input_migrations\2d020224eeb42f1c2212d873_target_occlusion_762.zip
+[curriculum] 평가 v3: 기존 모델을 유지하고 v6_1v1부터 진행합니다
+[train] t34_76: 이어서 학습, 7826364 스텝, 단계 v6_1v1
+[device] cpu / CPU / torch 2.15.0+cpu / batch 256 / rollout 256 / RolloutBuffer / 추론 cpu / 갱신 cpu
+Logging to C:\Users\work\AppData\Local\Temp\tankgame-cover-check-o3vc46_k\runs\V6-1\sb3\t34_76\20261120_091505_459986_1e487c
+[curriculum] t34_76: v6_1v1 → v6_1v1 (성공률 0.00, 0 에피소드, assessment_upgrade)
+[train] t34_76: 저장 V6-1/t34_76/step_007826364 (단계 v6_1v1)
+------------------------------------
+| curriculum/           |          |
+|    shaping_scale      | 1        |
+|    stage_idx          | 0        |
+|    success_rate       | 0        |
+| rollout/              |          |
+|    ep_len_mean        | 971      |
+|    ep_rew_mean        | -69.1    |
+| time/                 |          |
+|    fps                | 144      |
+|    iterations         | 1        |
+|    time_elapsed       | 1        |
+|    total_timesteps    | 7826620  |
+| train/                |          |
+|    ent_coef_scheduled | 0.003    |
+------------------------------------
+-------------------------------------------
+| curriculum/             |               |
+|    shaping_scale        | 1             |
+|    stage_idx            | 0             |
+|    success_rate         | 0             |
+| rollout/                |               |
+|    ep_len_mean          | 971           |
+|    ep_rew_mean          | -69.1         |
+| success/                |               |
+|    v6_1v1               | 0             |
+| time/                   |               |
+|    fps                  | 150           |
+|    iterations           | 2             |
+|    time_elapsed         | 3             |
+|    total_timesteps      | 7826876       |
+| train/                  |               |
+|    approx_kl            | 1.5383353e-05 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    ent_coef_scheduled   | 0.003         |
+|    entropy_loss         | -7.03         |
+|    explained_variance   | 0.797         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 517           |
+|    n_updates            | 2802          |
+|    policy_gradient_loss | 0.000151      |
+|    std                  | 0.46          |
+|    value_loss           | 1.04e+03      |
+-------------------------------------------
+--------------------------------------------
+| curriculum/             |                |
+|    shaping_scale        | 1              |
+|    stage_idx            | 0              |
+|    success_rate         | 0              |
+| rollout/                |                |
+|    ep_len_mean          | 964            |
+|    ep_rew_mean          | -69.1          |
+| success/                |                |
+|    v6_1v1               | 0              |
+| time/                   |                |
+|    fps                  | 152            |
+|    iterations           | 3              |
+|    time_elapsed         | 5              |
+|    total_timesteps      | 7827132        |
+| train/                  |                |
+|    approx_kl            | 1.20191835e-05 |
+|    clip_fraction        | 0              |
+|    clip_range           | 0.2            |
+|    ent_coef_scheduled   | 0.003          |
+|    entropy_loss         | -7.03          |
+|    explained_variance   | 0.622          |
+|    learning_rate        | 0.0001         |
+|    loss                 | 1.91e+03       |
+|    n_updates            | 2804           |
+|    policy_gradient_loss | -0.000165      |
+|    std                  | 0.46           |
+|    value_loss           | 3.89e+03       |
+--------------------------------------------
+-------------------------------------------
+| curriculum/             |               |
+|    shaping_scale        | 1             |
+|    stage_idx            | 0             |
+|    success_rate         | 0             |
+| rollout/                |               |
+|    ep_len_mean          | 964           |
+|    ep_rew_mean          | -69.1         |
+| time/                   |               |
+|    fps                  | 154           |
+|    iterations           | 4             |
+|    time_elapsed         | 6             |
+|    total_timesteps      | 7827388       |
+| train/                  |               |
+|    approx_kl            | 6.3453335e-06 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    ent_coef_scheduled   | 0.00299       |
+|    entropy_loss         | -7.03         |
+|    explained_variance   | -1.16         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 3.15e+03      |
+|    n_updates            | 2806          |
+|    policy_gradient_loss | 6.28e-06      |
+|    std                  | 0.46          |
+|    value_loss           | 6.41e+03      |
+-------------------------------------------
+[train] t34_76: 저장 V6-1/t34_76/step_007827388 (단계 v6_1v1)
+[train] 끝. 보고서: python report.py C:\Users\work\AppData\Local\Temp\tankgame-cover-check-o3vc46_k\runs\V6-1
+
+C:\Users\work\AppData\Local\Programs\Python\Python314\Lib\site-packages\stable_baselines3\common\vec_env\base_vec_env.py:78: UserWarning: The `render_mode` attribute is not defined in your environment. It will be set to None.
+  warnings.warn("The `render_mode` attribute is not defined in your environment. It will be set to None.")
+C:\Users\work\AppData\Local\Programs\Python\Python314\Lib\site-packages\stable_baselines3\common\vec_env\base_vec_env.py:78: UserWarning: The `render_mode` attribute is not defined in your environment. It will be set to None.
+  warnings.warn("The `render_mode` attribute is not defined in your environment. It will be set to None.")
